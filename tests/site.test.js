@@ -418,16 +418,45 @@ test("form fields have a border you can see (3:1 against what is around them)", 
   await context.close();
 });
 
-// This test describes a bug that is not fixed yet (shop.js, Alex's code): after Back, the page keeps the
-// radio the visitor picked but not the price, photo or the grayed-out Brown. Remove `todo` once it is fixed.
-test("shop: the page matches the radios after the Back button", { todo: "waiting for the fix in shop.js" }, async () => {
-  const { page, context } = await newPage();
+// Back button on the shop page. The browser restores the radio the visitor picked but fires no "change"
+// event, so the price, photo and the grayed-out Brown must be set from the radios themselves (shop.js, syncPicker).
+test("shop: the page matches the radios after the Back button", async () => {
+  const { page, context, errors } = await newPage();
   await page.goto(url("shop"));
   await page.check('input[value="Carbon fiber"]');
   await page.goto(url("about"));
   await page.goBack();
   await page.waitForTimeout(400);
+  assert.strictEqual(await page.locator('input[value="Carbon fiber"]').isChecked(), true);
   assert.match(await page.innerText("#product-price"), /\$499\.00/);
   assert.strictEqual(await page.locator('input[value="Brown"]').isDisabled(), true);
+  assert.match(await page.getAttribute("#product-image", "src"), /carbon/);
+  await page.click('label:has(input[value="Gray"])');          // still works after coming back
+  assert.match(await page.getAttribute("#product-image", "src"), /carbon-gray/);
+  assert.deepStrictEqual(errors, []);
   await context.close();
+});
+
+test("shop: Brown and Carbon fiber never end up picked together", async () => {
+  const { page, context, errors } = await newPage();
+  await page.goto(url("shop"));
+  await page.click('label:has(input[value="Brown"])');
+  assert.match(await page.innerText("#product-price"), /\$399\.00/);
+  await page.check('input[value="Carbon fiber"]');
+  assert.strictEqual(await page.locator('input[value="Black"]').isChecked(), true, "Brown must fall back to Black");
+  assert.match(await page.innerText("#product-price"), /\$499\.00/);
+  await page.check('input[value="Leather"]');
+  assert.strictEqual(await page.locator('input[value="Brown"]').isDisabled(), false, "Brown comes back with Leather");
+  assert.deepStrictEqual(errors, []);
+  await context.close();
+});
+
+// ---------- 10. Return policy ----------
+test("every page's footer links to the return policy PDF, and the file is a real PDF", () => {
+  for (const name of PAGES.concat("404")) {
+    const html = fs.readFileSync(path.join(ROOT, name + ".html"), "utf8");
+    assert.match(html, /href="\/?return-policy\.pdf"/, name + ": no return policy link in the footer");
+  }
+  const bytes = fs.readFileSync(path.join(ROOT, "return-policy.pdf"));
+  assert.strictEqual(bytes.subarray(0, 5).toString(), "%PDF-", "return-policy.pdf is not a PDF");
 });

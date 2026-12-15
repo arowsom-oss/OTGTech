@@ -131,7 +131,6 @@ caseForm.querySelectorAll('input[name="material"], input[name="color"]').forEach
   input.addEventListener("change", updatePrice);
   input.addEventListener("change", updatePhoto);
 });
-updatePrice();
 
 // Product photos indexed by SKU.
 const PRODUCT_PHOTOS = {
@@ -165,7 +164,7 @@ function updatePhoto() {
   const product = selectedCase();
 
   const photo =
-    PRODUCT_PHOTOS[product.sku] ||
+    (product && PRODUCT_PHOTOS[product.sku]) ||
     PRODUCT_PHOTOS["PF-LTH-BRN"];
 
   const image = document.getElementById("product-image");
@@ -177,7 +176,26 @@ function updatePhoto() {
   image.alt = photo.alt;
   caption.textContent = photo.caption;
 }
-updatePhoto();   // show the right photo when the page first loads
+
+// Makes everything on the picker match whichever radio buttons are checked RIGHT NOW:
+// Brown grayed out or not, the price, and the photo.
+//
+// Why a function that reads the radios, instead of only reacting to "change" events:
+// when a visitor presses the Back button, the browser puts their radio choices back but
+// fires NO change event. Without this, the page shows Carbon fiber picked with the
+// Leather price and photo, and Brown clickable again.
+function syncPicker() {
+  const carbonPicked = caseForm.querySelector('input[name="material"][value="Carbon fiber"]').checked;
+  brown.disabled = carbonPicked;              // Brown doesn't exist in Carbon fiber
+  if (carbonPicked && brown.checked) {
+    black.checked = true;
+  }
+  updatePrice();
+  updatePhoto();
+}
+
+syncPicker();                                      // when the page first loads
+window.addEventListener("pageshow", syncPicker);   // and when it comes back from the Back button
 
 caseForm.addEventListener("submit", function (event) {
   event.preventDefault();   // stay on the page instead of reloading it
