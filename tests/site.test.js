@@ -450,3 +450,13 @@ test("shop: Brown and Carbon fiber never end up picked together", async () => {
   assert.deepStrictEqual(errors, []);
   await context.close();
 });
+
+// ---------- 10. Return policy ----------
+test("every page's footer links to the return policy PDF, and the file is a real PDF", () => {
+  for (const name of PAGES.concat("404")) {
+    const html = fs.readFileSync(path.join(ROOT, name + ".html"), "utf8");
+    assert.match(html, /href="\/?return-policy\.pdf"/, name + ": no return policy link in the footer");
+  }
+  const bytes = fs.readFileSync(path.join(ROOT, "return-policy.pdf"));
+  assert.strictEqual(bytes.subarray(0, 5).toString(), "%PDF-", "return-policy.pdf is not a PDF");
+});
