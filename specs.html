@@ -6,7 +6,7 @@
   <title>Specs | OTGTech</title>
   <meta name="description" content="Charging, battery, size and layout specs for the PortaFold.">
   <link rel="canonical" href="https://getportafold.com/specs.html">
-  <meta name="theme-color" content="#0d141c">
+  <meta name="theme-color" content="#edf3f9">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OTGTech">
   <meta property="og:title" content="Specs | OTGTech">
@@ -15,9 +15,6 @@
   <meta property="og:image" content="https://getportafold.com/images/portafold-hero.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="images/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -47,146 +44,201 @@
   <main id="main" tabindex="-1">
     <section class="page-section">
       <div class="container">
-        <h1>Specs</h1>
-        <p class="specs-intro">Everything about the PortaFold in one place. Numbers marked <span class="estimate">(estimate)</span> are rough and still being checked.</p>
+        <div class="page-head">
+          <h1>Specs</h1>
+          <p class="lead">Everything about the PortaFold in one place. Numbers marked <span class="estimate">(estimate)</span> are rough and still being checked.</p>
+        </div>
+
+        <!-- The open mat from above, drawn at 22 pixels per inch, so the panels are to scale -->
+        <figure class="plan">
+          <div class="plan-scroll" tabindex="0" role="region" aria-label="Drawing of the open mat. Scrolls sideways on small screens.">
+            <svg viewBox="0 0 960 540" role="img" aria-label="The open mat from above: three panels, each 12 inches wide and 18 inches tall, 36 inches across in total. The left panel holds the phone stand, watch pad, earbuds pad, USB ports and battery door, with the USB-C power port on its left edge. The middle and right panels are plain felt.">
+              <rect class="p-edge" x="84" y="64" width="264" height="396" rx="10"/>
+              <rect class="p-edge" x="348" y="64" width="264" height="396" rx="10"/>
+              <rect class="p-edge" x="612" y="64" width="264" height="396" rx="10"/>
+              <rect class="p-felt" x="367.8" y="83.8" width="224.4" height="356.4" rx="3"/>
+              <rect class="p-felt" x="631.8" y="83.8" width="224.4" height="356.4" rx="3"/>
+              <rect class="p-door" x="185.2" y="92.6" width="92.4" height="136.4" rx="8"/>
+              <rect class="p-part" x="198.4" y="105.8" width="66" height="110" rx="8"/>
+              <circle class="p-part" cx="150" cy="270.8" r="29.7"/>
+              <rect class="p-part" x="222.6" y="246.6" width="88" height="52.8" rx="12"/>
+              <rect class="p-part" x="163.2" y="321.4" width="105.6" height="24.2" rx="5"/>
+              <rect class="p-door" x="119.2" y="365.4" width="193.6" height="66" rx="12"/>
+              <rect x="77" y="261.8" width="14" height="18" rx="4" fill="#01173b"/>
+              <text x="231.4" y="165.2" text-anchor="middle">Phone</text>
+              <text x="150" y="275.2" text-anchor="middle">Watch</text>
+              <text x="266.6" y="277.4" text-anchor="middle">Earbuds</text>
+              <text x="216" y="337.9" text-anchor="middle">USB ports</text>
+              <text x="216" y="402.8" text-anchor="middle">Battery door</text>
+              <text x="480" y="266.4" text-anchor="middle" class="p-note">Felt</text>
+              <text x="744" y="266.4" text-anchor="middle" class="p-note">Felt</text>
+              <path class="p-dim" fill="none" d="M84 38L876 38M84 32v12M876 32v12"/>
+              <text class="p-size" x="480" y="26" text-anchor="middle">36" open</text>
+              <path class="p-dim" fill="none" d="M88 486L344 486M88 480v12M344 480v12"/>
+              <text class="p-size" x="216" y="512" text-anchor="middle">12"</text>
+              <path class="p-dim" fill="none" d="M352 486L608 486M352 480v12M608 480v12"/>
+              <text class="p-size" x="480" y="512" text-anchor="middle">12"</text>
+              <path class="p-dim" fill="none" d="M616 486L872 486M616 480v12M872 480v12"/>
+              <text class="p-size" x="744" y="512" text-anchor="middle">12"</text>
+              <path class="p-dim" fill="none" d="M902 64L902 460M896 64h12M896 460h12"/>
+              <text class="p-size" x="916" y="268">18"</text>
+              <text x="70" y="256.8" text-anchor="end">USB-C</text><text x="70" y="274.8" text-anchor="end">power in</text>
+            </svg>
+          </div>
+          <figcaption>The open mat from above. The panels are to scale; the parts on the left panel show position, not exact size.</figcaption>
+        </figure>
+
 
         <div class="specs-section">
-          <h2 class="section-label">Charging</h2>
-          <div class="table-scroll">
-            <table class="specs-table">
-              <caption class="visually-hidden">Charging specs</caption>
-              <tbody>
-                <tr><th scope="row">Phone</th><td>Qi2 magnetic, up to 25 W</td></tr>
-                <tr><th scope="row">Apple Watch</th><td>Apple-certified MFi module, 5 W</td></tr>
-                <tr><th scope="row">Earbuds</th><td>Qi wireless, up to 5 W</td></tr>
-                <tr><th scope="row">Wired outputs</th><td>2x USB-C PD, 1x USB-A</td></tr>
-                <tr><th scope="row">Total output</th><td><strong>65 W, shared across every pad and port</strong></td></tr>
-                <tr><th scope="row">Input</th><td>USB-C PD, 100 W adapter recommended</td></tr>
-              </tbody>
-            </table>
+          <h2>Charging</h2>
+          <div>
+            <div class="table-scroll">
+              <table class="specs-table">
+                <caption class="visually-hidden">Charging specs</caption>
+                <tbody>
+                  <tr><th scope="row">Phone</th><td>Qi2 magnetic, up to 25 W</td></tr>
+                  <tr><th scope="row">Apple Watch</th><td>Apple-certified MFi module, 5 W</td></tr>
+                  <tr><th scope="row">Earbuds</th><td>Qi wireless, up to 5 W</td></tr>
+                  <tr><th scope="row">Wired outputs</th><td>2x USB-C PD, 1x USB-A</td></tr>
+                  <tr><th scope="row">Total output</th><td><strong>65 W, shared across every pad and port</strong></td></tr>
+                  <tr><th scope="row">Input</th><td>USB-C PD, 100 W adapter recommended</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
         <div class="specs-section">
-          <h2 class="section-label">Power budget</h2>
-          <!-- The bar is just a picture. The list under it says the same thing in words. -->
-          <div class="power-bar" aria-hidden="true">
-            <span class="power-seg power-phone" style="flex: 25"></span>
-            <span class="power-seg power-watch" style="flex: 5"></span>
-            <span class="power-seg power-buds" style="flex: 5"></span>
-            <span class="power-seg power-usbc" style="flex: 30"></span>
-          </div>
-          <ul class="power-legend" id="power-legend">
-            <li><span class="legend-swatch power-phone"></span>Phone pad <strong>25 W</strong></li>
-            <li><span class="legend-swatch power-watch"></span>Watch pad <strong>5 W</strong></li>
-            <li><span class="legend-swatch power-buds"></span>Earbuds pad <strong>5 W</strong></li>
-            <li><span class="legend-swatch power-usbc"></span>USB ports (2 USB-C, 1 USB-A) <strong>30 W</strong></li>
-            <li class="power-total">All at once <strong>65 W</strong></li>
-          </ul>
-          <p>Everything charging at once: phone 25 W + watch 5 W + earbuds 5 W + USB ports 30 W = <strong>65 W</strong>.</p>
-          <p>With the pads idle, the USB-C port can use the full 65 W for a laptop.</p>
-          <p>The 100 W adapter is recommended because wireless charging loses some energy as heat, so the input needs room above 65 W.</p>
-        </div>
-
-        <div class="specs-section">
-          <h2 class="section-label">Battery (included)</h2>
-          <div class="table-scroll">
-            <table class="specs-table">
-              <caption class="visually-hidden">Battery specs</caption>
-              <tbody>
-                <tr><th scope="row">Capacity</th><td>20,000 mAh, about 74 Wh</td></tr>
-                <tr><th scope="row">Runtime with everything charging</th><td>About 1 hour <span class="estimate">(estimate)</span></td></tr>
-                <tr><th scope="row">Phone charges</th><td>About 3 full charges <span class="estimate">(estimate)</span></td></tr>
-                <tr><th scope="row">Air travel</th><td>Under the FAA 100 Wh limit. <strong>Carry-on only:</strong> spare lithium batteries can't go in checked bags</td></tr>
-                <tr><th scope="row">Battery weight</th><td>About 1 lb <span class="estimate">(estimate)</span></td></tr>
-              </tbody>
-            </table>
+          <h2>Power budget</h2>
+          <div>
+            <!-- The bar is just a picture. The list under it says the same thing in words. -->
+            <div class="power-bar" aria-hidden="true">
+              <span class="power-seg power-phone" style="flex: 25"></span>
+              <span class="power-seg power-watch" style="flex: 5"></span>
+              <span class="power-seg power-buds" style="flex: 5"></span>
+              <span class="power-seg power-usbc" style="flex: 30"></span>
+            </div>
+            <ul class="power-legend" id="power-legend">
+              <li><span class="legend-swatch power-phone"></span>Phone pad <strong>25 W</strong></li>
+              <li><span class="legend-swatch power-watch"></span>Watch pad <strong>5 W</strong></li>
+              <li><span class="legend-swatch power-buds"></span>Earbuds pad <strong>5 W</strong></li>
+              <li><span class="legend-swatch power-usbc"></span>USB ports (2 USB-C, 1 USB-A) <strong>30 W</strong></li>
+              <li class="power-total">All at once <strong>65 W</strong></li>
+            </ul>
+            <p>Everything charging at once: phone 25 W + watch 5 W + earbuds 5 W + USB ports 30 W = <strong>65 W</strong>.</p>
+            <p>With the pads idle, the USB-C port can use the full 65 W for a laptop.</p>
+            <p>The 100 W adapter is recommended because wireless charging loses some energy as heat, so the input needs room above 65 W.</p>
           </div>
         </div>
 
         <div class="specs-section">
-          <h2 class="section-label">Size and build</h2>
-          <!-- The case weight is left out on purpose: the old estimate was for an earlier design.
-               Add it back when the team has a number for the three-panel design. -->
-          <div class="table-scroll">
-            <table class="specs-table">
-              <caption class="visually-hidden">Size and build specs</caption>
-              <tbody>
-                <tr><th scope="row">Closed</th><td>About 12" x 18" x 1"</td></tr>
-                <tr><th scope="row">Open</th><td>36" x 18"</td></tr>
-                <tr><th scope="row">Panels</th><td>3 panels, each 12" x 18", side by side</td></tr>
-                <tr><th scope="row">Fold</th><td>The right panel folds over the middle, then both fold over the left panel</td></tr>
-                <tr><th scope="row">Thickness</th><td>About 1/3" (8.5 mm) per panel, 3 layers when closed</td></tr>
-                <tr><th scope="row">Closure</th><td>A flat band, about 2" wide, with the round OTG badge</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="specs-note">The open mat needs a 36" surface, like a library table, dorm desk or work desk.</p>
-        </div>
-
-        <div class="specs-section">
-          <h2 class="section-label">Materials and colors</h2>
-          <div class="table-scroll">
-            <table class="specs-table">
-              <caption class="visually-hidden">Materials and the colors each comes in</caption>
-              <tbody id="materials-body"></tbody>
-            </table>
+          <h2>Battery (included)</h2>
+          <div>
+            <div class="table-scroll">
+              <table class="specs-table">
+                <caption class="visually-hidden">Battery specs</caption>
+                <tbody>
+                  <tr><th scope="row">Capacity</th><td>20,000 mAh, about 74 Wh</td></tr>
+                  <tr><th scope="row">Runtime with everything charging</th><td>About 1 hour <span class="estimate">(estimate)</span></td></tr>
+                  <tr><th scope="row">Phone charges</th><td>About 3 full charges <span class="estimate">(estimate)</span></td></tr>
+                  <tr><th scope="row">Air travel</th><td>Under the FAA 100 Wh limit. <strong>Carry-on only:</strong> spare lithium batteries can't go in checked bags</td></tr>
+                  <tr><th scope="row">Battery weight</th><td>About 1 lb <span class="estimate">(estimate)</span></td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
         <div class="specs-section">
-          <h2 class="section-label">Layout of the open mat</h2>
-          <div class="table-scroll" role="region" aria-label="Layout of the open mat. Scrolls sideways on small screens." tabindex="0">
-            <table class="specs-table layout-table">
-              <caption class="visually-hidden">What is on each of the three panels of the open mat</caption>
-              <thead>
-                <tr><td></td><th scope="col">Left panel</th><th scope="col">Middle panel</th><th scope="col">Right panel</th></tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">What's on it</th>
-                  <td>All the electronics: a stitched pocket with a fold-flat phone stand charger, a round watch pad, an earbuds pad, a rubber strip with 2 USB-C ports and 1 USB-A port, a padded leather battery door, and a USB-C port on the left edge for the cable</td>
-                  <td>Plain blue-gray felt in leather binding with cream stitching</td>
-                  <td>Plain blue-gray felt in leather binding with cream stitching</td>
-                </tr>
-                <tr>
-                  <th scope="row">When it folds</th>
-                  <td>Stays flat. The other two panels fold onto it.</td>
-                  <td>Second fold: folds over the left panel, with the right panel on top</td>
-                  <td>First fold: folds over the middle panel</td>
-                </tr>
-              </tbody>
-            </table>
+          <h2>Size and build</h2>
+          <div>
+            <!-- The case weight is left out on purpose: the old estimate was for an earlier design.
+                 Add it back when the team has a number for the three-panel design. -->
+            <div class="table-scroll">
+              <table class="specs-table">
+                <caption class="visually-hidden">Size and build specs</caption>
+                <tbody>
+                  <tr><th scope="row">Closed</th><td>About 12" x 18" x 1"</td></tr>
+                  <tr><th scope="row">Open</th><td>36" x 18"</td></tr>
+                  <tr><th scope="row">Panels</th><td>3 panels, each 12" x 18", side by side</td></tr>
+                  <tr><th scope="row">Fold</th><td>The right panel folds over the middle, then both fold over the left panel</td></tr>
+                  <tr><th scope="row">Thickness</th><td>About 1/3" (8.5 mm) per panel, 3 layers when closed</td></tr>
+                  <tr><th scope="row">Closure</th><td>A flat band, about 2" wide, with the round OTG badge</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="specs-note">The open mat needs a 36" surface, like a library table, dorm desk or work desk.</p>
           </div>
-          <p class="specs-note scroll-hint">Swipe sideways on the table to see every panel.</p>
-          <p class="specs-note">The charging cable plugs into the left edge and is sold separately as the Wired Cord.</p>
         </div>
 
         <div class="specs-section">
-          <h2 class="section-label">Common questions</h2>
-          <dl class="faq">
-            <dt>Can it charge everything at full speed at once?</dt>
-            <dd>Everything shares 65 W. The phone, watch and earbuds pads get power first, and the USB ports share the rest, which is 30 W with all pads in use.</dd>
-            <dt>Can I fly with it?</dt>
-            <dd>Yes. The battery is 74 Wh, under the 100 Wh FAA limit. Keep it in your carry-on, not checked luggage.</dd>
-            <dt>What adapter do I need?</dt>
-            <dd>A USB-C PD adapter. 100 W is recommended.</dd>
-          </dl>
+          <h2>Materials and colors</h2>
+          <div>
+            <div class="table-scroll">
+              <table class="specs-table">
+                <caption class="visually-hidden">Materials and the colors each comes in</caption>
+                <tbody id="materials-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="specs-section">
+          <h2>Layout of the open mat</h2>
+          <div>
+            <div class="table-scroll" role="region" aria-label="Layout of the open mat. Scrolls sideways on small screens." tabindex="0">
+              <table class="specs-table layout-table">
+                <caption class="visually-hidden">What is on each of the three panels of the open mat</caption>
+                <thead>
+                  <tr><td></td><th scope="col">Left panel</th><th scope="col">Middle panel</th><th scope="col">Right panel</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">What's on it</th>
+                    <td>All the electronics: a stitched pocket with a fold-flat phone stand charger, a round watch pad, an earbuds pad, a rubber strip with 2 USB-C ports and 1 USB-A port, a padded leather battery door, and a USB-C port on the left edge for the cable</td>
+                    <td>Plain blue-gray felt in leather binding with cream stitching</td>
+                    <td>Plain blue-gray felt in leather binding with cream stitching</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">When it folds</th>
+                    <td>Stays flat. The other two panels fold onto it.</td>
+                    <td>Second fold: folds over the left panel, with the right panel on top</td>
+                    <td>First fold: folds over the middle panel</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="specs-note scroll-hint">Swipe sideways on the table to see every panel.</p>
+            <p class="specs-note">The charging cable plugs into the left edge and is sold separately as the Wired Cord.</p>
+          </div>
+        </div>
+
+        <div class="specs-section">
+          <h2>Common questions</h2>
+          <div>
+            <dl class="faq">
+              <dt>Can it charge everything at full speed at once?</dt>
+              <dd>Everything shares 65 W. The phone, watch and earbuds pads get power first, and the USB ports share the rest, which is 30 W with all pads in use.</dd>
+              <dt>Can I fly with it?</dt>
+              <dd>Yes. The battery is 74 Wh, under the 100 Wh FAA limit. Keep it in your carry-on, not checked luggage.</dd>
+              <dt>What adapter do I need?</dt>
+              <dd>A USB-C PD adapter. 100 W is recommended.</dd>
+            </dl>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer band">
     <div class="container">
       <div class="footer-grid">
         <div>
-          <p class="section-label">OTGTech</p>
+          <p class="footer-name">OTGTech</p>
           <p>OTGTech makes the PortaFold: a case that unfolds into a desk mat, with wireless charging and a power hub built in.</p>
         </div>
-        <div>
-          <p class="section-label">Pages</p>
-          <ul>
+        <nav aria-label="Footer">
+          <ul class="footer-pages">
             <li><a href="shop.html">Shop</a></li>
             <li><a href="how-it-folds.html">How It Folds</a></li>
             <li><a href="specs.html">Specs</a></li>
@@ -195,15 +247,12 @@
             <li><a href="about.html#ai-use">AI use</a></li>
             <li><a href="return-policy.pdf" target="_blank" rel="noopener">Return policy (PDF)</a></li>
           </ul>
-        </div>
-        <div>
-          <p class="section-label">Contact</p>
-          <ul>
-            <li>Email: <a href="mailto:otgtech.ve@gufsd.org">otgtech.ve@gufsd.org</a></li>
-            <li>TikTok: <a href="https://www.tiktok.com/@otgtech" target="_blank" rel="noopener">@otgtech</a></li>
-            <li>Instagram: <a href="https://www.instagram.com/otgtech.ven/" target="_blank" rel="noopener">@otgtech.ven</a></li>
-          </ul>
-        </div>
+        </nav>
+        <ul>
+          <li><a href="mailto:otgtech.ve@gufsd.org">otgtech.ve@gufsd.org</a></li>
+          <li><a href="https://www.tiktok.com/@otgtech" target="_blank" rel="noopener">TikTok @otgtech</a></li>
+          <li><a href="https://www.instagram.com/otgtech.ven/" target="_blank" rel="noopener">Instagram @otgtech.ven</a></li>
+        </ul>
       </div>
       <!-- Required by the VE E-Commerce Website rubric. Wording from the current VE template. -->
       <p class="disclaimer">Disclaimer: This Virtual Enterprise online store is for educational purposes only. (2026-2027 – OTGTech)</p>

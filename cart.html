@@ -6,7 +6,7 @@
   <title>Cart | OTGTech</title>
   <meta name="description" content="Your OTGTech shopping cart.">
   <link rel="canonical" href="https://getportafold.com/cart.html">
-  <meta name="theme-color" content="#0d141c">
+  <meta name="theme-color" content="#edf3f9">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OTGTech">
   <meta property="og:title" content="Cart | OTGTech">
@@ -16,9 +16,6 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="images/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -48,7 +45,7 @@
   <main id="main" tabindex="-1">
     <section class="page-section">
       <div class="container">
-        <h1 id="cart-heading" tabindex="-1">Cart</h1>
+        <h1 class="page-head" id="cart-heading" tabindex="-1">Cart</h1>
         <noscript><p>The cart needs JavaScript turned on to work.</p></noscript>
         <p id="cart-empty" class="cart-empty" hidden>Your cart is empty. <a href="shop.html">See the PortaFold</a></p>
         <ul id="cart-list" class="cart-list"></ul>
@@ -65,16 +62,15 @@
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer band">
     <div class="container">
       <div class="footer-grid">
         <div>
-          <p class="section-label">OTGTech</p>
+          <p class="footer-name">OTGTech</p>
           <p>OTGTech makes the PortaFold: a case that unfolds into a desk mat, with wireless charging and a power hub built in.</p>
         </div>
-        <div>
-          <p class="section-label">Pages</p>
-          <ul>
+        <nav aria-label="Footer">
+          <ul class="footer-pages">
             <li><a href="shop.html">Shop</a></li>
             <li><a href="how-it-folds.html">How It Folds</a></li>
             <li><a href="specs.html">Specs</a></li>
@@ -83,15 +79,12 @@
             <li><a href="about.html#ai-use">AI use</a></li>
             <li><a href="return-policy.pdf" target="_blank" rel="noopener">Return policy (PDF)</a></li>
           </ul>
-        </div>
-        <div>
-          <p class="section-label">Contact</p>
-          <ul>
-            <li>Email: <a href="mailto:otgtech.ve@gufsd.org">otgtech.ve@gufsd.org</a></li>
-            <li>TikTok: <a href="https://www.tiktok.com/@otgtech" target="_blank" rel="noopener">@otgtech</a></li>
-            <li>Instagram: <a href="https://www.instagram.com/otgtech.ven/" target="_blank" rel="noopener">@otgtech.ven</a></li>
-          </ul>
-        </div>
+        </nav>
+        <ul>
+          <li><a href="mailto:otgtech.ve@gufsd.org">otgtech.ve@gufsd.org</a></li>
+          <li><a href="https://www.tiktok.com/@otgtech" target="_blank" rel="noopener">TikTok @otgtech</a></li>
+          <li><a href="https://www.instagram.com/otgtech.ven/" target="_blank" rel="noopener">Instagram @otgtech.ven</a></li>
+        </ul>
       </div>
       <!-- Required by the VE E-Commerce Website rubric. Wording from the current VE template. -->
       <p class="disclaimer">Disclaimer: This Virtual Enterprise online store is for educational purposes only. (2026-2027 – OTGTech)</p>

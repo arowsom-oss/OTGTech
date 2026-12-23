@@ -135,27 +135,27 @@ caseForm.querySelectorAll('input[name="material"], input[name="color"]').forEach
 // Product photos indexed by SKU.
 const PRODUCT_PHOTOS = {
   "PF-LTH-BRN": {
-    file: "images/portafold-hero.jpg",
+    file: "images/products/leather-brown.webp",
     alt: "Brown leather PortaFold",
     caption: "PortaFold in Brown Leather"
   },
   "PF-LTH-BLK": {
-    file: "images/portafold-leather-black.jpg",
+    file: "images/products/leather-black.webp",
     alt: "Black leather PortaFold",
     caption: "PortaFold in Black Leather"
   },
   "PF-LTH-GRY": {
-    file: "images/portafold-leather-gray.jpg",
+    file: "images/products/leather-gray.webp",
     alt: "Gray leather PortaFold",
     caption: "PortaFold in Gray Leather"
   },
   "PF-CF-BLK": {
-    file: "images/portafold-carbon-black.jpg",
+    file: "images/products/carbon-black.webp",
     alt: "Black carbon fiber PortaFold",
     caption: "PortaFold in Black Carbon Fiber"
   },
   "PF-CF-GRY": {
-    file: "images/portafold-carbon-gray.jpg",
+    file: "images/products/carbon-gray.webp",
     alt: "Gray carbon fiber PortaFold",
     caption: "PortaFold in Gray Carbon Fiber"
   }
