@@ -537,3 +537,54 @@ test("every picture the scripts use is really there", () => {
   assert.ok(files.length > 55);
   assert.deepStrictEqual(files.filter((f) => !fs.existsSync(path.join(ROOT, f))), []);
 });
+
+// ---------- 12. Look inside: the 3D model on the Specs page ----------
+
+// Run something in the page after scrolling part of the way through the section (0 to 1)
+async function scrollInside(page, part) {
+  await page.evaluate((p) => {
+    const box = document.getElementById("inside");
+    window.scrollTo({ top: box.offsetTop + (box.offsetHeight - window.innerHeight) * p, behavior: "instant" });
+  }, part);
+}
+
+test("look inside: the 3D model loads, and scrolling moves through all 7 steps", async () => {
+  // This computer may have no graphics card, so ask Chromium to draw 3D with the processor
+  const with3d = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const page = await (await with3d.newContext({ viewport: { width: 900, height: 600 } })).newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(url("specs"));
+  await scrollInside(page, 0);
+  await page.waitForSelector("#inside-picture canvas", { timeout: 30000 });
+  for (const [step, name] of ["Closed", "Open", "Leather and felt", "Chargers", "Power and ports", "Battery", "Everything"].entries()) {
+    await scrollInside(page, (step + 0.8) / 7);
+    await page.waitForFunction((n) => document.querySelector("#inside-steps li.is-active h3").textContent === n, name, { timeout: 10000 });
+  }
+  assert.deepStrictEqual(errors, []);
+  await with3d.close();
+});
+
+test("look inside: with reduced motion it is a still picture and nothing extra is downloaded", async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  const loaded = [];
+  page.on("request", (r) => loaded.push(r.url()));
+  await page.goto(url("specs"));
+  await scrollInside(page, 0.5);
+  await page.waitForTimeout(400);
+  assert.strictEqual(await page.locator("#inside-steps li p:visible").count(), 7);
+  assert.ok(await page.evaluate(() => document.getElementById("inside-still").naturalWidth > 0));
+  assert.deepStrictEqual(loaded.filter((u) => /three\.min|model-data/.test(u)), []);
+  await context.close();
+});
+
+test("look inside: stepSpread is 0 before a step, 1 after it, and never goes backward", async () => {
+  const { page, context } = await newPage(1280);
+  await page.goto(url("specs"));
+  const values = await page.evaluate(() => [-1, 0, 0.19, 0.25, 0.3, 0.35, 0.4, 0.41, 1].map((p) => stepSpread(p, 0.2, 0.4)));
+  assert.deepStrictEqual(values.slice(0, 3), [0, 0, 0]);
+  assert.deepStrictEqual(values.slice(6), [1, 1, 1]);
+  for (let i = 1; i < values.length; i++) { assert.ok(values[i] >= values[i - 1], "went backward at " + i); }
+  await context.close();
+});
