@@ -1,866 +1,1463 @@
-/* =========================================================
+/* ============================================================
    OTGTech storefront styles
-   One stylesheet for every page. Colors come from the
-   brand table in the website brief (section 6).
-   ========================================================= */
 
-/* ---------- Brand colors ----------
-   Stored as CSS variables so a color is changed in one place. */
-:root {
-  --bg: #0d141c;          /* page background */
-  --card: #141e29;        /* card / panel */
-  --raised: #1b2836;      /* raised panel */
-  --border: #2a3a4c;
-  --field-border: #6b7f95;  /* edges of form fields: 3.6 to 4.5:1 on every background they sit on */
-  --text: #eef3f8;        /* main text */
-  --text-dim: #9fb0c2;    /* secondary text */
-  --blue: #2b8cff;        /* brand blue, the "Tech" in the logo */
-  --blue-light: #6fb1ff;  /* headings */
-  --error: #ffb547;       /* form errors only (kept warm so an error never looks like a normal blue accent) */
+   The idea: a bright studio. The page is the pale blue-white
+   backdrop, the PortaFold sits straight on it (cut-out pictures
+   in images/products/), and the logo's navy and royal blue do
+   the talking. Navy bands get a cream stitch line, borrowed from
+   the stitching on the leather.
 
-  /* ---------- Logo colors ----------
-     Sampled from images/otgtech-logo.webp (the round OTG badge) with Python PIL.
-     They ADD to the brand colors above; nothing above changed. */
-  --logo-navy: #01173b;      /* deep navy, the inside of the badge */
-  --logo-royal: #013997;     /* royal blue, the badge ring */
-  --logo-electric: #1090ee;  /* electric blue, the bright edge of the letters */
-  --logo-glow: #96d0f9;      /* pale cyan glow around the badge */
-  --logo-chrome: #ecf1f6;    /* chrome / silver highlight on the letters */
+   Contents
+     1. Colors and font        6. Shop
+     2. Page basics            7. Cart
+     3. Header and nav         8. Checkout
+     4. Shared pieces          9. How It Folds, Specs, About, Contact
+     5. Home                  10. Footer
+   ============================================================ */
 
-  /* Accents that used to be green (charging) and amber (power/battery).
-     Alex switched them to logo colors on Nov 13. Change them here to change them everywhere. */
-  --charge: var(--logo-glow);
-  --power: var(--logo-electric);
+/* ---------- 1. Colors and font ---------- */
 
-  /* Light-blue backdrop for the product photos on the home page.
-     Both are --blue-light (#6fb1ff) mixed with white:
-     --photo-tint-center is about 18% light blue, --photo-tint-edge about 40%.
-     The paler middle keeps the brown leather warm; the edges carry the blue. */
-  --photo-tint-center: #e6f2ff;
-  --photo-tint-edge: #c2deff;
-
-  --max-width: 1100px;
-  --radius: 10px;
+/* Inter, served from our own site. No request goes to Google, so the checkout page's
+   security policy can block every other website. One file holds every weight, and "opsz"
+   (optical size) makes big headlines tighter and sharper by itself. License: fonts/OFL-LICENSE.txt */
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
 }
 
-/* ---------- Basics ---------- */
-* {
+:root {
+  /* From the logo badge */
+  --navy: #01173b;          /* headlines, the navy bands */
+  --royal: #013997;         /* links and buttons */
+  --royal-deep: #012a70;    /* a button while the mouse is on it */
+  --electric: #1090ee;      /* thin lines and chart parts, never small text */
+  --glow: #96d0f9;
+  --chrome: #ecf1f6;
+
+  /* The page */
+  --paper: #edf3f9;         /* the studio backdrop */
+  --sheet: #fbfdff;         /* a lighter surface that lifts off the paper */
+  --text: #33465f;
+  --quiet: #50647d;         /* captions. 5.4:1 on paper */
+  --line: #c8d6e4;
+  --field-border: #6d829b;  /* edges of form fields: 3.5:1 or better */
+  --error: #b42318;
+
+  /* From the product */
+  --stitch: #e8dcc0;        /* the cream thread on the leather */
+  --leather-tint: #f3e9e2;
+  --carbon-tint: #d5dfea;
+
+  --radius: 10px;
+  --gutter: clamp(20px, 5vw, 64px);
+  --section: clamp(80px, 11vw, 160px);
+}
+
+/* ---------- 2. Page basics ---------- */
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
+html {
+  scroll-padding-top: 90px;   /* so a jump link doesn't land under the sticky header */
+}
+
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Inter", system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
-  /* Makes the footer sit at the bottom even on short pages */
-  min-height: 100vh;
   display: flex;
   flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font-family: "Inter", Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
 
 main {
   flex: 1;
 }
 
-img {
+main:focus {
+  outline: none;              /* the skip link sends focus here. It's a target, not a control */
+}
+
+img,
+svg,
+video,
+canvas {
   max-width: 100%;
   height: auto;
 }
 
-a {
-  color: var(--blue-light);
-}
-
-/* Centers content and keeps a 16px gap from the screen edge on phones */
-.container {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0 16px;
-}
-
-/* Small, uppercase, light-blue section headings (brief, section 6) */
-.section-label {
-  color: var(--blue-light);
-  font-size: 0.8rem;
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--navy);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  margin: 0 0 8px;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
-/* Hidden on screen but still read by screen readers */
+h1 { font-size: clamp(2.75rem, 7vw, 5.5rem); }
+h2 { font-size: clamp(2rem, 4.6vw, 3.75rem); }
+
+h3 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+p {
+  margin: 0 0 1em;
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--royal);
+  text-underline-offset: 0.18em;
+}
+
+strong {
+  color: var(--navy);
+  font-weight: 650;
+}
+
+:focus-visible {
+  outline: 3px solid var(--electric);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--glow);
+  color: var(--navy);
+}
+
+.container {
+  width: 100%;
+  max-width: calc(1240px + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* Hidden on screen, still read out by screen readers */
 .visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
+  padding: 0;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
+  border: 0;
 }
 
-/* ---------- Header and nav ---------- */
+/* An element with the hidden attribute stays hidden, whatever its display is set to below */
+[hidden] {
+  display: none !important;
+}
+
+.skip-link {
+  position: absolute;
+  top: -80px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 600;
+  border-radius: var(--radius);
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* ---------- 3. Header and nav ---------- */
+
 .site-header {
-  background: var(--card);
-  border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
-  z-index: 10;
-}
-
-/* A thin logo-blue line along the bottom of the header, on every page.
-   It sits on top of the existing 1px border, so the header keeps its height. */
-.site-header::after {
-  content: "";
-  position: absolute;                /* sticky counts as positioned, so this sticks to the header */
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--logo-electric) 30%, var(--logo-glow) 50%, var(--logo-electric) 70%, transparent);
-  opacity: 0.7;
-  pointer-events: none;
+  z-index: 50;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
 }
 
 .header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  min-height: 64px;
+  min-height: 68px;
 }
 
-/* Logo: badge image + "OTGTech" wordmark */
 .logo {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
-  text-decoration: none;
-  color: var(--text);
+  color: var(--navy);
+  font-size: 1.3rem;
   font-weight: 800;
-  font-size: 1.35rem;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
+  text-decoration: none;
 }
 
-.logo img {
-  width: 44px;
-  height: auto;
-}
-
-.logo .tech {
-  color: var(--blue);
-}
+.logo .tech { color: var(--royal); }
 
 .logo sup {
-  font-size: 0.55rem;
+  font-size: 0.45em;
   font-weight: 600;
-  color: var(--text-dim);
 }
 
 .nav-links {
   display: flex;
-  gap: 4px;
-  list-style: none;
+  align-items: center;
+  gap: 30px;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
 .nav-links a {
   display: block;
-  padding: 8px 12px;
-  border-radius: 6px;
-  color: var(--text-dim);
-  text-decoration: none;
-  font-weight: 600;
+  padding: 10px 0;
+  color: var(--text);
   font-size: 0.95rem;
+  font-weight: 550;
+  text-decoration: none;
+  box-shadow: inset 0 0 0 var(--electric);
 }
 
-.nav-links a:hover {
-  color: var(--text);
-  background: var(--raised);
-}
+.nav-links a:hover { color: var(--royal); }
 
-/* The link for the page you're on. Set with aria-current="page" in the HTML. */
 .nav-links a[aria-current="page"] {
-  color: var(--text);
-  background: var(--raised);
+  color: var(--navy);
+  box-shadow: inset 0 -2px 0 var(--electric);
 }
 
 .nav-links .cart-link {
-  color: var(--text);
-  border: 1px solid var(--border);
-}
-
-/* The menu button only shows on phones (see the media query below) */
-.menu-button {
-  display: none;
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  color: var(--text);
-  font: inherit;
-  font-weight: 600;
-  padding: 8px 12px;
-  cursor: pointer;
-}
-
-/* ---------- Buttons ---------- */
-.button {
-  display: inline-block;
-  background: var(--blue);
-  color: var(--bg);   /* dark text: white on this blue is only 3.3:1, dark is 5.6:1 (WCAG AA needs 4.5:1) */
-  text-decoration: none;
-  padding: 12px 24px;
-  border-radius: 8px;
-  border: none;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.button:hover {
-  background: var(--blue-light);
-}
-
-/* Keyboard users can see which button has focus, on every page */
-.button:focus-visible {
-  outline: 3px solid var(--blue-light);
-  outline-offset: 3px;
-}
-
-.button-outline {
-  background: none;
-  border: 1px solid var(--border);
-  color: var(--text);
-}
-
-.button-outline:hover {
-  background: var(--raised);
-}
-
-/* ---------- Generic page section ---------- */
-.page-section {
-  padding: 40px 0;
-}
-
-.page-section h1 {
-  font-size: 2.2rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  margin: 0 0 16px;
-}
-
-/* Placeholder box for pages that get built in later steps */
-.coming-soon {
-  background: var(--card);
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
-  padding: 24px;
-  color: var(--text-dim);
-}
-
-/* ---------- About page ----------
-   The cards, the call-to-action box and the hover and keyboard styles are based on the
-   About page written by sikandara09 (pull request #12), in the site's colors. */
-.about-hero {
-  margin-bottom: 55px;
-  text-align: center;
-}
-
-.about-intro {
-  max-width: 650px;
-  margin: 0 auto;
-  color: var(--text-dim);
-  font-size: 1.1rem;
-}
-
-.about-section {
-  margin-bottom: 55px;
-  text-align: center;
-}
-
-.about-section h2,
-.about-cta h2 {
-  margin: 0 0 15px;
-  font-size: 1.9rem;
-}
-
-.about-section p {
-  max-width: 750px;
-  margin: 0 auto 12px;
-  color: var(--text-dim);
-}
-
-.about-cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 25px;
-  margin-top: 35px;
-}
-
-.about-card {
-  padding: 30px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  transition: transform 0.25s ease, border-color 0.25s ease;
-}
-
-.about-card:hover {
-  transform: translateY(-5px);
-  border-color: var(--blue);
-}
-
-.about-card h3 {
-  margin: 0 0 12px;
-  color: var(--blue-light);
-}
-
-.about-card p {
-  margin: 0;
-}
-
-.about-cta {
-  padding: 45px 20px;
-  background: var(--raised);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  text-align: center;
-}
-
-.about-cta p {
-  margin: 0 0 22px;
-  color: var(--text-dim);
-}
-
-.about-cta .button:focus-visible {
-  outline: 3px solid var(--blue-light);
-  outline-offset: 4px;
-}
-
-@media (max-width: 760px) {
-  .about-cards {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* People who ask their device for less motion get none */
-@media (prefers-reduced-motion: reduce) {
-  .about-card {
-    transition: none;
-  }
-
-  .about-card:hover {
-    transform: none;
-  }
-}
-
-/* ---------- Shop / product page ---------- */
-.product-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 40px;
-  align-items: start;
-}
-
-.product-image {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 32px;
-  text-align: center;
-}
-
-.product-image img {
-  max-width: 100%;      /* the photo fills its box, like the main photo on a product page */
-  width: 100%;
-  height: auto;
-}
-
-.product-price {
-  font-size: 1.6rem;
-  font-weight: 700;
-  margin: 0 0 12px;
-}
-
-.product-blurb {
-  color: var(--text-dim);
-  margin: 0 0 24px;
-}
-
-/* fieldset groups related radio buttons; legend is its label */
-.product-options fieldset {
-  border: none;
-  padding: 0;
-  margin: 0 0 24px;
-}
-
-.product-options legend {
-  font-weight: 700;
-  margin-bottom: 10px;
-}
-
-.choice-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-/* Color options: three equal-width boxes, so Brown isn't wider than Black or Gray */
-.swatches {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  max-width: 420px;
-}
-
-@media (max-width: 360px) {
-  .swatches {
-    gap: 6px;
-  }
-
-  .swatches .swatch {
-    padding: 10px 8px;
-    gap: 6px;
-  }
-}
-
-.swatches .swatch {
-  justify-content: center;
-}
-
-/* Each option is a <label> wrapping a radio, so clicking anywhere on it picks it */
-.swatch,
-.choice {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 14px;
+  padding: 8px 16px;
+  color: var(--navy);
+  border: 1.5px solid var(--navy);
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+.nav-links .cart-link:hover,
+.nav-links .cart-link[aria-current="page"] {
+  background: var(--navy);
+  color: #fff;
+}
+
+.cart-count {
+  min-width: 22px;
+  padding: 0 6px;
+  background: var(--electric);
+  color: var(--navy);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+  border-radius: 11px;
+}
+
+.menu-button {
+  display: none;
+  min-height: 44px;
+  padding: 8px 16px;
+  background: transparent;
+  color: var(--navy);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border: 1.5px solid var(--navy);
+  border-radius: var(--radius);
   cursor: pointer;
+}
+
+@media (max-width: 860px) {
+  .menu-button { display: block; }
+
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px var(--gutter) 24px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 24px 40px -24px rgb(1 23 59 / 0.35);
+  }
+
+  .nav-links.open { display: flex; }
+
+  .nav-links a {
+    padding: 14px 0;
+    font-size: 1.15rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav-links a[aria-current="page"] { box-shadow: none; color: var(--royal); }
+
+  .nav-links .cart-link {
+    justify-content: center;
+    margin-top: 20px;
+    padding: 12px 16px;
+  }
+}
+
+/* ---------- 4. Shared pieces ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 12px 26px;
+  background: var(--royal);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.button:hover { background: var(--royal-deep); }
+
+.button-outline {
+  background: transparent;
+  color: var(--navy);
+  box-shadow: inset 0 0 0 1.5px var(--navy);
+}
+
+.button-outline:hover {
+  background: var(--navy);
+  color: #fff;
+}
+
+/* On a navy band the main button turns light */
+.band .button {
+  background: #fff;
+  color: var(--navy);
+}
+
+.band .button:hover { background: var(--glow); }
+
+.band .button-outline {
+  background: transparent;
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--glow);
+}
+
+.band .button-outline:hover { color: var(--navy); }
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.text-link {
+  display: inline-block;
+  padding: 10px 0;
   font-weight: 600;
 }
 
-/* Hide the round radio dot itself; the bordered label shows the choice instead.
-   opacity: 0 (not display: none) keeps it focusable with Tab and readable by screen readers. */
-.swatch input,
-.choice input {
-  position: absolute;
-  opacity: 0;
-}
+.section { padding: var(--section) 0; }
 
-/* :has() styles the label when the radio inside it is checked */
-.swatch:has(input:checked),
-.choice:has(input:checked) {
-  border-color: var(--blue);
-  background: var(--raised);
-}
-
-/* Keyboard users need to see which option has focus */
-.swatch:has(input:focus-visible),
-.choice:has(input:focus-visible) {
-  outline: 2px solid var(--blue-light);
-  outline-offset: 2px;
-}
-
-/* A disabled option (like Brown when Carbon fiber is picked) looks faded and can't be clicked */
-.swatch:has(input:disabled),
-.choice:has(input:disabled) {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.swatch-dot {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 1px solid var(--text-dim);
-}
-
-.field-note {
-  color: var(--text-dim);
-  font-size: 0.9rem;
-  margin: 8px 0 0;
-}
-
-.battery-note {
-  margin: 0 0 24px;
-}
-
-.quantity-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 24px;
-  font-weight: 700;
-}
-
-.quantity-row input {
-  width: 80px;
-  padding: 10px;
-  font: inherit;
-  background: var(--card);
+.lead {
   color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-.button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* ---------- Contact page ---------- */
-.contact-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.contact-list li {
-  margin-bottom: 10px;
-}
-
-/* ---------- Shared bits ---------- */
-/* The hidden attribute must always win, even over rules like display: flex */
-[hidden] {
-  display: none !important;
-}
-
-/* ---------- Cart count in the nav ---------- */
-.cart-count {
-  display: inline-block;
-  min-width: 1.4em;
-  margin-left: 6px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--blue);
-  color: var(--bg);
-  font-size: 0.8rem;
+  font-size: clamp(1.1rem, 1.5vw, 1.3rem);
   line-height: 1.5;
-  text-align: center;
 }
 
-/* ---------- Messages under Add to Cart buttons ---------- */
-.status-message {
-  margin: 12px 0 0;
-  min-height: 1.4em;
-  font-size: 0.95rem;
+h1 + .lead,
+h2 + .lead { margin-top: 20px; }
+
+/* A navy band, with a line of cream stitching inside its top and bottom edges */
+.band {
+  --quiet: #a9bdd4;
+  --line: #24406b;
+  position: relative;
+  background: var(--navy);
+  color: #cfdcea;
 }
 
-.status-ok {
-  color: var(--charge);
+.band::before,
+.band::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--stitch) 0 13px, transparent 13px 21px);
+  opacity: 0.8;
 }
 
-.status-error {
-  color: var(--error);
+.band::before { top: 14px; }
+.band::after { bottom: 14px; }
+
+.band h2,
+.band h3,
+.band strong { color: #fff; }
+
+.band .lead { color: #cfdcea; }
+.band a { color: var(--glow); }
+
+.caption,
+figcaption {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--quiet);
+  font-size: 0.875rem;
 }
 
-/* ---------- Bundles and accessories (shop page) ---------- */
-.extras-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-}
-
-.extra-card {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  background: var(--card);
-  border: 1px solid var(--border);
+.notice {
+  max-width: none;
+  margin: 0 0 32px;
+  padding: 16px 20px;
+  background: #dcebfa;
+  font-size: 0.975rem;
   border-radius: var(--radius);
-  padding: 20px;
 }
 
-.extra-card h2 {
+.status-message {
+  min-height: 1.6em;
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 0.975rem;
+  font-weight: 550;
 }
 
-.extra-price {
-  margin: 0;
-  font-size: 1.4rem;
-  font-weight: 700;
+.status-ok { color: var(--navy); }
+.status-error { color: var(--error); }
+
+/* Form fields. Everything you can type in looks the same everywhere */
+input[type="text"],
+input[type="email"],
+input[type="number"],
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 11px 14px;
+  background: var(--sheet);
+  color: var(--navy);
+  font: inherit;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
 }
 
-.extra-desc {
-  margin: 0;
-  color: var(--text-dim);
+textarea {
+  min-height: 150px;
+  resize: vertical;
 }
 
-.extra-card .button {
-  margin-top: auto;
+input::placeholder { color: var(--quiet); opacity: 1; }
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--royal);
+  border-radius: var(--radius);
+  outline-offset: 0;
 }
 
 .form-field {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 6px;
+  color: var(--navy);
+  font-size: 0.95rem;
   font-weight: 600;
 }
 
+.form-field input,
 .form-field select,
-.form-field input {
-  padding: 10px;
-  font: inherit;
-  font-weight: 400;
-  background: var(--raised);
-  color: var(--text);
-  border: 1px solid var(--field-border);
-  border-radius: 8px;
+.form-field textarea { font-weight: 400; font-size: 1rem; }
+
+/* The top of every page except Home */
+.page-section { padding: clamp(40px, 6vw, 80px) 0 var(--section); }
+
+.page-head { margin-bottom: clamp(36px, 5vw, 64px); }
+.page-head .lead { margin: 20px 0 0; }
+
+/* ---------- 5. Home ---------- */
+
+/* 5a. Hero: a name as wide as the page, with the open mat lying across it */
+
+.hero {
+  --name-size: min(22.9vw, 19.9rem);   /* makes "PortaFold" fill the page from edge to edge */
+  overflow: hidden;
+  padding: 24px 0 clamp(48px, 6vw, 88px);
 }
 
-/* ---------- Cart page ---------- */
-.cart-list {
+.hero-inner {
   display: grid;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hero-title {
+  margin-left: -0.045em;
+  font-size: var(--name-size);
+  line-height: 0.84;
+  letter-spacing: -0.065em;
+  white-space: nowrap;
+}
+
+.hero-photo {
+  margin: -5vw 0 0;
+}
+
+.hero-cycle {
+  display: grid;
+  margin: 0 calc(-0.6 * var(--gutter));
+  touch-action: pan-y;        /* up and down still scrolls, sideways swipes the picture */
+}
+
+.hero-slide {
+  grid-area: 1 / 1;           /* both pictures sit in the same spot */
+  width: 100%;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  user-select: none;
+}
+
+.hero-slide.is-active { opacity: 1; }
+
+.hero-info {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 14px 20px;
+  margin-top: 8px;
+}
+
+.hero-slide-info { margin: 0; }
+
+.hero-slide-price {
+  display: block;
+  color: var(--navy);
+  font-size: clamp(2.1rem, 3.4vw, 3rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.hero-slide-colors {
+  display: block;
+  margin-top: 6px;
+  color: var(--quiet);
+  font-size: 0.95rem;
+}
+
+.hero-toggle {
+  display: flex;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  gap: 24px;
+}
+
+.hero-toggle-button {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  color: var(--quiet);
+  font: inherit;
+  font-weight: 600;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.hero-toggle-button:hover { color: var(--royal); }
+
+.hero-toggle-button.is-active {
+  color: var(--navy);
+  border-bottom-color: var(--navy);
+}
+
+.hero-next {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  background: transparent;
+  color: var(--navy);
+  border: 1.5px solid var(--navy);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.hero-next:hover { background: var(--navy); color: #fff; }
+.hero-next:focus-visible { border-radius: 50%; }
+
+/* The timer line. js/home.js restarts it for every picture; 4.5s matches HERO_SECONDS there */
+.hero-progress {
+  grid-column: 1 / -1;
+  height: 2px;
+  background: var(--line);
+}
+
+.hero-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--electric);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.hero-cycle.is-playing ~ .hero-info .hero-progress span { animation: hero-fill 4.5s linear; }
+
+@keyframes hero-fill {
+  to { transform: scaleX(1); }
+}
+
+.hero-text { margin-top: 36px; }
+
+.hero-tagline {
+  margin: 0 0 14px;
+  color: var(--navy);
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.hero-lead { max-width: 34ch; margin-bottom: 24px; }
+.hero-photo figcaption { margin-top: 14px; }
+
+@media (min-width: 1200px) {
+  /* The mat runs corner to corner, so it leaves empty space around it: the slogan and the
+     button go to its left, the price above its right end, and the description below it */
+  .hero-inner {
+    --under-name: calc(var(--name-size) * 0.84 + 1.75rem);
+    position: relative;
+  }
+  .hero-photo { margin: -3.1rem 0 0; }
+
+  .hero-cycle {
+    width: 76%;
+    margin: 0 0 0 20.5%;
+  }
+
+  .hero-tagline,
+  .hero-text .button-row,
+  .hero-lead {
+    position: absolute;
+    left: var(--gutter);
+    margin: 0;
+  }
+
+  .hero-tagline { top: var(--under-name); font-size: 1.9rem; }
+  .hero-text .button-row { top: calc(var(--under-name) + 3.1rem); }
+  .hero-lead { bottom: 6.5rem; font-size: 1.2rem; }
+
+  .hero-info {
+    position: absolute;
+    top: calc(var(--under-name) - 0.9rem);
+    right: var(--gutter);
+    width: 216px;
+    gap: 0 16px;
+    margin: 0;
+  }
+
+  .hero-progress { margin-bottom: 14px; }
+  .hero-slide-price { font-size: 2.25rem; }
+  .hero-next { width: 46px; height: 46px; }
+
+  .hero-photo figcaption {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 0;
+    max-width: 13rem;
+    margin: 0;
+    text-align: right;
+  }
+}
+
+/* 5b. The fold. The section is very tall and its contents stick to the screen, so
+   scrolling moves through the folding pictures (js/fold.js) instead of down the page */
+
+/* The stage needs its own background: a sticky box blends only with what is inside it */
+.fold { overflow: clip; }
+.fold-stage { background: var(--paper); }
+
+.fold.is-live { height: 420vh; }
+
+.fold-stage {
+  display: grid;
+  align-content: center;
+  padding: 100px 0 60px;
+}
+
+.fold.is-live .fold-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  padding: 84px 0 24px;
+}
+
+.fold-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.fold-intro { margin: 18px 0 0; }
+
+.fold-picture {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  margin: 0;
+}
+
+.fold-picture img,
+.fold-picture canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(#000 92%, transparent);   /* soften where the picture ends */
+  mix-blend-mode: multiply;   /* the frames have a white backdrop: multiply makes it vanish into the page */
+}
+
+.fold-steps-live {
+  display: grid;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.fold-steps-live li {
+  padding: 14px 0 14px 22px;
+  border-left: 3px solid var(--line);
+}
+
+.fold-steps-live p {
+  margin: 4px 0 0;
+  max-width: 38ch;
+  font-size: 1rem;
+}
+
+.fold.is-live .fold-steps-live li { transition: border-color 0.25s; }
+.fold.is-live .fold-steps-live li h3 { color: var(--quiet); transition: color 0.25s; }
+
+.fold.is-live .fold-steps-live li.is-active { border-left-color: var(--electric); }
+.fold.is-live .fold-steps-live li.is-active h3 { color: var(--navy); }
+
+@media (min-width: 1000px) {
+  .fold-layout {
+    grid-template-columns: 24rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 36px 0;
+  }
+
+  .fold-picture {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+    margin: 0 calc(-0.5 * var(--gutter) - 7vw) 0 -7vw;
+  }
+}
+
+@media (max-width: 999px) {
+  /* On a phone only the current step shows, so the picture stays big */
+  .fold.is-live .fold-steps-live li {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .fold.is-live .fold-steps-live li.is-active { opacity: 1; }
+  .fold.is-live .fold-intro { display: none; }
+  .fold-picture { margin: 0 -22vw; }     /* the frames have empty space around the mat, so zoom past it */
+}
+
+/* 5c. Power: the 65 W drawn to scale */
+
+.power-section { padding: calc(var(--section) + 14px) 0; }
+
+.power-head {
+  display: grid;
+  gap: 16px 64px;
+}
+
+.power-head .lead { margin: 0; }
+
+.watts {
+  display: flex;
+  gap: 4px;
+  margin: clamp(36px, 5vw, 64px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.watts li {
+  flex: var(--w) 1 0;         /* --w is the watts, so every block is its true share of the 65 W */
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 170px;
+  padding: 16px;
+  color: var(--navy);
+  font-size: 0.95rem;
+  font-weight: 550;
+  line-height: 1.25;
+}
+
+.watts li:first-child { border-radius: 14px 0 0 14px; }
+.watts li:last-child { border-radius: 0 14px 14px 0; }
+
+.watts strong {
+  color: inherit;
+  font-size: clamp(1.3rem, 2.4vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+.watts-phone { background: var(--glow); }
+.watts-watch { background: var(--stitch); }
+.watts-buds { background: var(--chrome); }
+.watts-usb { background: #4aa8f5; }
+
+.watts .watts-watch,
+.watts .watts-buds { padding: 16px 10px; }
+
+.battery {
+  display: grid;
+  gap: 24px 64px;
+  margin-top: clamp(56px, 8vw, 104px);
+}
+
+.battery h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); }
+.battery p { margin: 10px 0 0; }
+
+.gauge { align-self: end; }
+
+.gauge-bar {
+  position: relative;
+  height: 44px;
+  border: 1.5px solid var(--glow);
+  border-radius: 10px;
+}
+
+.gauge-bar span {
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc(74% - 8px);     /* 74 Wh of the 100 Wh limit */
+  background: var(--glow);
+  border-radius: 6px;
+}
+
+.gauge-labels {
+  display: flex;
+  justify-content: space-between;
+  max-width: none;
+  margin: 10px 0 0;
+  font-size: 0.95rem;
+}
+
+@media (min-width: 860px) {
+  .power-head,
+  .battery { grid-template-columns: 1fr 1fr; align-items: end; }
+}
+
+@media (max-width: 700px) {
+  .watts { flex-direction: column; min-height: 460px; }
+
+  .watts li {
+    flex-direction: row-reverse;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 16px;
+  }
+
+  .watts .watts-watch,
+  .watts .watts-buds { padding: 8px 16px; }
+  .watts li:first-child { border-radius: 14px 14px 0 0; }
+  .watts li:last-child { border-radius: 0 0 14px 14px; }
+}
+
+/* 5d. The electronics panel, with its parts named */
+
+.panel-layout {
+  display: grid;
+  align-items: center;
+  gap: 48px;
+}
+
+.panel-layout .lead { margin: 20px 0 0; }
+
+.panel-figure { margin: 0; }
+
+.panel-figure svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.panel-figure line { stroke: var(--navy); stroke-width: 1.5; }
+.panel-figure circle { fill: var(--navy); stroke: var(--paper); stroke-width: 2; }
+
+.panel-figure text {
+  fill: var(--navy);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 1000px) {
+  .panel-layout { grid-template-columns: 24rem minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .panel-figure text { font-size: 33px; }
+}
+
+/* 5e. The two materials, side by side and edge to edge */
+
+.materials {
+  display: grid;
+}
+
+.material {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 24px;
+  /* the outer edge lines up with the rest of the page */
+  --edge: max(var(--gutter), calc((100vw - 1240px) / 2));
+  padding: clamp(32px, 5vw, 72px) var(--gutter) clamp(28px, 3vw, 44px);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.material-leather { background: var(--leather-tint); }
+.material-carbon { background: var(--carbon-tint); }
+
+.material img {
+  justify-self: center;
+  width: min(100%, 460px);
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.material:hover img { transform: translateY(-8px); }
+
+.material-body {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 2px 20px;
+}
+
+.material-name,
+.material-price {
+  color: var(--navy);
+  font-size: clamp(1.7rem, 3.2vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+
+.material-go {
+  color: var(--royal);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+@media (min-width: 760px) {
+  .materials { grid-template-columns: 1fr 1fr; }
+  .material-leather { padding-left: var(--edge); }
+  .material-carbon { padding-right: var(--edge); }
+}
+
+.buy-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 40px;
+  padding-block: 28px;
+}
+
+.buy-notes p { margin: 0; }
+
+/* 5f. The closing band runs straight into the footer */
+
+.closing { padding: calc(var(--section) + 14px) 0 var(--section); }
+.closing::after { display: none; }
+.closing h2 { font-size: clamp(3rem, 9vw, 7.5rem); letter-spacing: -0.055em; }
+
+.closing-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 28px 48px;
+  margin-top: 28px;
+}
+
+.closing-row p { max-width: 42ch; margin: 0; }
+
+/* ---------- 6. Shop ---------- */
+
+.product-layout {
+  display: grid;
+  gap: 40px;
+}
+
+.product-image {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: clamp(20px, 4vw, 56px) clamp(20px, 4vw, 56px) 20px;
+  background: var(--sheet);
+  border-radius: 20px;
+}
+
+.product-image img { width: min(100%, 620px); }
+
+.image-note {
+  margin: 0;
+  color: var(--quiet);
+  font-size: 0.9rem;
+}
+
+.product-options h1 { font-size: clamp(2.75rem, 5vw, 4.25rem); letter-spacing: -0.055em; }
+
+.product-price {
+  margin: 14px 0 0;
+  color: var(--navy);
+  font-size: 1.75rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.product-blurb { margin: 14px 0 0; }
+
+.product-options fieldset {
+  min-width: 0;
+  margin: 28px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.product-options legend {
+  margin-bottom: 10px;
+  padding: 0;
+  color: var(--navy);
+  font-weight: 650;
+}
+
+.choice-row,
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Each option is a <label> around a radio button, so clicking anywhere on it picks it */
+.choice,
+.swatch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 10px 16px;
+  background: var(--sheet);
+  color: var(--navy);
+  font-weight: 600;
+  line-height: 1.25;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.choice {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 12px 16px;
+}
+
+.choice span { color: var(--text); font-weight: 450; }
+
+/* The round radio dot is invisible but still there, so the keyboard and screen readers can use it */
+.choice input,
+.swatch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice:hover,
+.swatch:hover { border-color: var(--royal); }
+
+.choice:has(input:checked),
+.swatch:has(input:checked) {
+  border-color: var(--royal);
+  box-shadow: inset 0 0 0 1.5px var(--royal);
+}
+
+.choice:has(input:focus-visible),
+.swatch:has(input:focus-visible) {
+  outline: 3px solid var(--electric);
+  outline-offset: 3px;
+}
+
+.swatch:has(input:disabled) {
+  background: transparent;
+  color: var(--quiet);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.swatch:has(input:disabled) .swatch-dot { opacity: 0.35; }
+.swatch input:disabled { cursor: not-allowed; }
+
+.swatch-dot {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(1 23 59 / 0.25);
+}
+
+.field-note {
+  margin: 10px 0 0;
+  color: var(--quiet);
+  font-size: 0.925rem;
+}
+
+.buy-row {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: end;
+  gap: 12px;
+  margin: 28px 0 10px;
+}
+
+.battery-note {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 940px) {
+  .product-layout {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(40px, 5vw, 80px);
+  }
+
+  .product-image { min-height: 640px; }
+}
+
+@media (max-width: 400px) {
+  .swatch { gap: 7px; padding: 10px; font-size: 0.95rem; }
+  .swatch-dot { width: 18px; height: 18px; }
+}
+
+/* Deals and the cord: picture on one side, form on the other */
+
+.deals-head {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 36px;
+}
+
+.deals-head p { margin: 0; }
+.accessories-head { margin-top: var(--section); }
+
+.extras-grid {
+  display: grid;
+  gap: 24px;
+}
+
+.extra-card {
+  display: grid;
+  align-items: center;
+  gap: 24px clamp(28px, 5vw, 72px);
+  min-width: 0;
+  padding: clamp(20px, 3.4vw, 48px);
+  background: var(--sheet);
+  border-radius: 20px;
+}
+
+.extra-picture {
+  justify-self: center;
+  width: min(100%, 520px);
+}
+
+.extra-body {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+}
+
+.extra-body h3 { font-size: clamp(1.6rem, 2.6vw, 2.25rem); letter-spacing: -0.04em; }
+
+.extra-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 8px 0 0;
+  color: var(--navy);
+  font-size: 1.4rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.deal-badge {
+  padding: 3px 10px;
+  background: var(--glow);
+  color: var(--navy);
+  font-size: 0.875rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  border-radius: 6px;
+}
+
+.extra-desc { margin: 12px 0 0; }
+
+.extra-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  align-items: end;
+  gap: 14px 12px;
+  width: 100%;
+  margin: 22px 0 8px;
+}
+
+.extra-fields .wide { grid-column: 1 / -1; }
+
+@media (min-width: 480px) {
+  .extra-fields .button:not(.wide) { grid-column: 2 / -1; }   /* the button takes whatever the quantity leaves */
+}
+
+@media (min-width: 860px) {
+  .extra-card:has(.extra-picture) { grid-template-columns: 1fr 1fr; }
+  .extra-fields-short { max-width: 420px; }
+}
+
+/* ---------- 7. Cart ---------- */
+
+.cart-empty {
+  padding: 48px 0;
+  font-size: 1.15rem;
+}
+
+.cart-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
 }
 
 .cart-row {
   display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 16px;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
   align-items: center;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
+  gap: 10px 24px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
 }
+
+.cart-thumb {
+  grid-row: span 2;
+  align-self: center;
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+}
+
+.cart-info { grid-column: 2; }
 
 .cart-name {
   display: block;
-  font-weight: 700;
+  color: var(--navy);
+  font-size: 1.15rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
 }
 
 .cart-detail {
   display: block;
-  color: var(--text-dim);
-  font-size: 0.9rem;
-  overflow-wrap: anywhere;   /* a long color note can't push the page wider */
+  color: var(--quiet);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
 }
 
 .cart-controls {
+  grid-column: 2;
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: flex-start;
+  align-items: center;
+  gap: 16px;
 }
 
-.qty-input {
-  width: 72px;
-  padding: 8px;
+input[type="number"].qty-input {
+  width: 80px;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+.link-button {
+  min-height: 44px;
+  padding: 0 4px;
+  background: none;
+  color: var(--royal);
   font: inherit;
-  background: var(--raised);
-  color: var(--text);
-  border: 1px solid var(--field-border);
-  border-radius: 8px;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  border: 0;
+  cursor: pointer;
 }
 
 .cart-line-total {
-  min-width: 90px;
-  font-weight: 700;
-  text-align: right;
-}
-
-/* A button that looks like a link (for Remove) */
-.link-button {
-  padding: 0;
-  background: none;
-  border: none;
-  color: var(--blue-light);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
+  grid-column: 3;
+  grid-row: 1;
+  color: var(--navy);
+  font-size: 1.15rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }
 
 .cart-summary {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  margin-top: 20px;
-  padding: 20px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  justify-content: flex-end;
+  gap: 20px 40px;
+  padding-top: 32px;
 }
 
-.cart-subtotal {
-  margin: 0;
-  font-size: 1.2rem;
-}
-
-.cart-empty {
-  color: var(--text-dim);
-}
-
-/* ---------- Deals ---------- */
-/* The "Look for deals" tab under the price */
-.deals-tab {
-  display: inline-block;
-  margin: 0 0 16px;
-  padding: 6px 14px;
-  border: 1px solid var(--charge);
-  border-radius: 999px;
-  color: var(--charge);
-  font-size: 0.9rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.deals-tab:hover {
-  background: rgba(150, 208, 249, 0.12);
-}
-
-.deal-badge {
-  align-self: flex-start;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: rgba(150, 208, 249, 0.15);
-  color: var(--charge);
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-
-/* Two deal cards side by side (the phone layout below makes it one column) */
-.extras-grid--two {
-  grid-template-columns: repeat(2, 1fr);
-}
-
-.extra-card h3 {
-  margin: 0;
-  font-size: 1.15rem;
-}
-
-/* The header is sticky, so leave room for it when jumping to the deals */
-#deals {
-  scroll-margin-top: 90px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-}
-
-/* ---------- Cart totals and deals ---------- */
-.cart-totals {
-  display: grid;
-  gap: 4px;
-  min-width: 260px;
-}
+.cart-totals p { margin: 0; }
 
 .cart-total-row {
   display: flex;
   justify-content: space-between;
   gap: 24px;
-  margin: 0;
-  color: var(--text-dim);
+  max-width: none;
 }
 
-.cart-deals-row {
-  color: var(--charge);
+.cart-subtotal { font-size: 1.1rem; }
+
+.cart-subtotal strong {
+  margin-left: 8px;
+  font-size: 1.9rem;
+  letter-spacing: -0.04em;
 }
 
-.deals-note {
-  margin: 0 0 16px;
-  color: var(--text-dim);
+.cart-deals-row { color: var(--royal); }
+
+@media (max-width: 560px) {
+  .cart-row { grid-template-columns: 64px minmax(0, 1fr) auto; column-gap: 14px; }
+  .cart-thumb { width: 64px; height: 64px; }
+  .cart-controls { grid-column: 2 / -1; }
+  .cart-summary .button { width: 100%; }
 }
 
-/* ---------- Checkout ---------- */
+/* ---------- 8. Checkout ---------- */
+
 .checkout-layout {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 32px;
   align-items: start;
+  gap: 40px;
 }
 
 .checkout-form fieldset {
-  min-inline-size: 0;     /* let the fieldset shrink to the screen instead of to its contents */
-  margin: 0 0 24px;
-  padding: 20px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  min-inline-size: 0;         /* without this a fieldset refuses to get narrower than its contents */
+  margin: 0 0 40px;
+  padding: 0;
+  border: 0;
 }
 
 .checkout-form legend {
-  padding: 0 8px;
+  margin-bottom: 18px;
+  padding: 0;
+  color: var(--navy);
+  font-size: 1.6rem;
   font-weight: 700;
-}
-
-.notice {
-  margin: 0 0 24px;
-  padding: 14px 16px;
-  background: var(--raised);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--power);
-  border-radius: 8px;
-  color: var(--text-dim);
+  letter-spacing: -0.035em;
 }
 
 .field {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: 6px;
-  margin-bottom: 14px;
+  margin-bottom: 18px;
 }
 
 .field label {
+  color: var(--navy);
+  font-size: 0.95rem;
   font-weight: 600;
-}
-
-.field input {
-  width: 100%;
-  min-width: 0;
-  padding: 10px;
-  font: inherit;
-  background: var(--raised);
-  color: var(--text);
-  border: 1px solid var(--field-border);
-  border-radius: 8px;
 }
 
 .field input[aria-invalid="true"] {
   border-color: var(--error);
+  box-shadow: inset 0 0 0 1px var(--error);
 }
 
 .field-error {
   margin: 0;
   color: var(--error);
-  font-size: 0.9rem;
+  font-size: 0.925rem;
 }
 
 .field-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: 12px;
+  gap: 0 14px;
 }
 
-.order-summary {
-  padding: 20px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+.checkout-form .button { min-width: 220px; }
+
+.order-summary,
+.confirmation {
+  padding: clamp(22px, 3vw, 36px);
+  background: var(--sheet);
+  border-radius: 20px;
 }
 
-.order-summary h2 {
-  margin: 0 0 12px;
-  font-size: 1.15rem;
-}
+.order-summary h2 { font-size: 1.6rem; }
 
 .summary-lines {
-  margin: 0 0 12px;
+  margin: 18px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -868,146 +1465,197 @@ a {
 .summary-line {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--border);
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
 }
 
-.summary-info {
-  min-width: 0;
-}
-
-.summary-totals {
-  display: grid;
-  gap: 4px;
-  margin-bottom: 12px;
-}
+.summary-info { min-width: 0; }
+.summary-line .cart-name { font-size: 1rem; }
+.summary-totals { padding: 14px 0; }
+.summary-totals p { margin: 0; }
 
 .summary-total {
-  color: var(--text);
-  font-size: 1.2rem;
+  color: var(--navy);
+  font-size: 1.4rem;
   font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
-.confirmation {
-  max-width: 640px;
-  padding: 24px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+.order-summary > p:last-child { margin: 0; }
+
+.confirmation { max-width: 760px; }
+.confirmation h2:focus { outline: none; }
+.confirmation-number { margin: 16px 0 4px; font-size: 1.15rem; }
+.confirmation .notice { margin: 20px 0 24px; }
+
+@media (min-width: 940px) {
+  .checkout-layout {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: clamp(40px, 6vw, 96px);
+  }
+
+  .order-summary {
+    position: sticky;
+    top: 96px;
+  }
 }
 
-.confirmation h2 {
-  margin: 0 0 8px;
-  color: var(--charge);
+/* ---------- 9. How It Folds, Specs, About, Contact ---------- */
+
+/* How It Folds */
+.fold-video { margin: 0; }
+
+.fold-video video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #f1f0ec;
+  border-radius: 20px;
 }
 
-.confirmation-number {
-  font-size: 1.2rem;
+.fold-video figcaption { margin-top: 14px; }
+
+.fold-steps {
+  display: grid;
+  gap: 32px 40px;
+  margin: clamp(48px, 6vw, 80px) 0 var(--section);
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
 }
 
-.confirmation-number strong {
-  white-space: nowrap;   /* keep OTG-XXXXXXXX on one line */
+.fold-steps li {
+  counter-increment: step;
+  padding-top: 16px;
+  border-top: 2px solid var(--navy);
 }
 
-/* ---------- Specs page ---------- */
-.specs-intro {
-  max-width: 60ch;
-  margin: 0;
-  color: var(--text-dim);
+.fold-steps li::before {
+  content: counter(step);
+  display: block;
+  margin-bottom: 12px;
+  color: var(--navy);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.fold-steps strong { display: block; font-size: 1.15rem; }
+
+@media (min-width: 760px) {
+  .fold-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
+  .fold-steps li { font-size: 0.975rem; }
+}
+
+.fold-second {
+  display: grid;
+  align-items: center;
+  gap: 28px 64px;
+}
+
+@media (min-width: 940px) {
+  .fold-second { grid-template-columns: 1fr 1.7fr; }
+}
+
+/* Specs */
+.plan { margin: 0 0 clamp(56px, 8vw, 104px); }
+
+.plan svg { display: block; width: 100%; overflow: visible; }
+.plan .p-edge { fill: var(--sheet); stroke: var(--navy); stroke-width: 2; }
+.plan .p-felt { fill: #d7e1ec; }
+.plan .p-part { fill: var(--glow); stroke: var(--navy); stroke-width: 1.25; }
+.plan .p-door { fill: none; stroke: var(--navy); stroke-width: 1.25; stroke-dasharray: 5 4; }
+.plan .p-dim { stroke: var(--navy); stroke-width: 1.25; }
+.plan text { fill: var(--navy); font-size: 13px; font-weight: 600; }
+.plan .p-size { font-size: 16px; font-weight: 700; }
+.plan .p-note { fill: var(--quiet); font-weight: 500; }
+.plan figcaption { margin-top: 18px; }
+
+@media (max-width: 640px) {
+  .plan svg { width: 720px; max-width: none; }
+  .plan-scroll { overflow-x: auto; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); }
 }
 
 .specs-section {
-  margin-top: 36px;
+  display: grid;
+  gap: 24px 48px;
+  padding: clamp(36px, 5vw, 64px) 0;
+  border-top: 2px solid var(--navy);
 }
 
-.specs-section h2 {
-  margin: 0 0 12px;
+.specs-section > * { min-width: 0; }
+.specs-section h2 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); }
+
+@media (min-width: 900px) {
+  .specs-section { grid-template-columns: 17rem minmax(0, 1fr); }
 }
 
-.specs-section p {
-  max-width: 70ch;
-}
-
-.specs-note {
-  color: var(--text-dim);
-}
-
-.estimate {
-  color: var(--power);
-  font-size: 0.9em;
-}
-
-/* Every table sits in a box. On a small screen a wide table scrolls inside its box, not the page. */
-.table-scroll {
-  overflow-x: auto;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
+.table-scroll { overflow-x: auto; }
 
 .specs-table {
   width: 100%;
+  margin-top: -14px;
   border-collapse: collapse;
 }
 
 .specs-table th,
 .specs-table td {
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
+  padding: 14px 20px 14px 0;
   text-align: left;
   vertical-align: top;
+  border-bottom: 1px solid var(--line);
 }
 
 .specs-table tr:last-child th,
-.specs-table tr:last-child td {
-  border-bottom: none;
+.specs-table tr:last-child td { border-bottom: 0; }
+
+.specs-table th {
+  width: 38%;
+  color: var(--quiet);
+  font-weight: 500;
 }
 
-.specs-table tbody th {
-  width: 34%;
-  color: var(--text-dim);
-  font-weight: 600;
+.specs-table td { color: var(--navy); font-weight: 550; }
+
+.layout-table { min-width: 640px; }
+.layout-table th[scope="col"] { width: auto; color: var(--navy); font-weight: 650; }
+.layout-table th[scope="row"] { width: 7.5rem; }
+.layout-table td { font-weight: 400; color: var(--text); }
+
+.estimate { color: var(--quiet); font-weight: 450; }
+
+.specs-note {
+  margin: 14px 0 0;
+  color: var(--quiet);
+  font-size: 0.95rem;
 }
 
-.specs-table thead th {
-  color: var(--blue-light);
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.scroll-hint { display: none; }
+
+@media (max-width: 720px) {
+  .scroll-hint { display: block; }
 }
 
-.layout-table {
-  min-width: 560px;
-}
-
-.layout-table tbody th {
-  width: auto;
-}
-
-/* The power budget bar */
 .power-bar {
   display: flex;
   gap: 3px;
-  height: 22px;
-  margin: 4px 0 14px;
+  height: 56px;
+  margin-bottom: 20px;
 }
 
-.power-seg {
-  min-width: 6px;
-  border-radius: 4px;
-}
-
-.power-phone { background: var(--logo-chrome); }
-.power-watch { background: var(--logo-glow); }
-.power-buds  { background: var(--logo-electric); }
-.power-usbc  { background: var(--blue-light); }
+.power-seg:first-child { border-radius: 10px 0 0 10px; }
+.power-seg:last-child { border-radius: 0 10px 10px 0; }
+.power-phone { background: var(--royal); }
+.power-watch { background: var(--electric); }
+.power-buds { background: var(--glow); }
+.power-usbc { background: var(--navy); }
 
 .power-legend {
   display: grid;
-  gap: 6px;
-  max-width: 360px;
-  margin: 0 0 16px;
+  margin: 0 0 28px;
   padding: 0;
   list-style: none;
 }
@@ -1015,1606 +1663,263 @@ a {
 .power-legend li {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
 }
 
-.power-legend strong {
-  margin-left: auto;
-}
-
-.power-total {
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
-  font-weight: 700;
-}
+.power-legend strong { margin-left: auto; font-variant-numeric: tabular-nums; }
+.power-legend .power-total { color: var(--navy); font-weight: 650; border-bottom: 0; }
 
 .legend-swatch {
   flex: none;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 4px;
 }
 
-.faq dt {
-  margin-top: 16px;
-  font-weight: 700;
-}
+.faq { margin: 0; }
+.faq dt { color: var(--navy); font-size: 1.15rem; font-weight: 650; letter-spacing: -0.015em; }
+.faq dd { max-width: 60ch; margin: 6px 0 28px; }
+.faq dd:last-child { margin-bottom: 0; }
 
-.faq dd {
-  margin: 4px 0 0;
-  max-width: 70ch;
-  color: var(--text-dim);
-}
+/* About */
+.mission { padding: calc(var(--section) * 0.8 + 14px) 0; }
 
-/* The "swipe sideways" hint is only for phones */
-.scroll-hint {
-  display: none;
-}
-
-/* ---------- Footer ---------- */
-.site-footer {
-  background: var(--card);
-  border-top: 1px solid var(--border);
-  margin-top: 48px;
-  padding: 32px 0 24px;
-  color: var(--text-dim);
-  font-size: 0.95rem;
-}
-
-.footer-grid {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  gap: 32px;
-}
-
-.footer-grid ul {
-  list-style: none;
+.mission p {
+  max-width: 18ch;
   margin: 0;
-  padding: 0;
-}
-
-.footer-grid li {
-  margin-bottom: 6px;
-}
-
-.footer-grid a {
-  color: var(--text-dim);
-  text-decoration: none;
-}
-
-.footer-grid a:hover {
-  color: var(--text);
-}
-
-/* The VE disclaimer. Required on every page by the VE rubric. */
-.disclaimer {
-  border-top: 1px solid var(--border);
-  margin-top: 24px;
-  padding-top: 16px;
-  font-size: 0.85rem;
-  text-align: center;
-}
-
-/* ---------- Phone layout ----------
-   Everything above is the desktop layout.
-   Under 760px wide, stack things and hide the nav behind a button. */
-@media (max-width: 760px) {
-  .menu-button {
-    display: block;
-  }
-
-  .nav-links {
-    display: none;            /* hidden until the menu button is tapped */
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    background: var(--card);
-    border-bottom: 1px solid var(--border);
-    padding: 8px 16px 16px;
-  }
-
-  /* nav.js adds the "open" class when the menu button is tapped */
-  .nav-links.open {
-    display: flex;
-  }
-
-  .nav-links a {
-    padding: 12px;            /* bigger tap targets on phones */
-  }
-
-  .footer-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-
-  /* Footer links were 19px tall: too small to tap. Make each one a 44px target. */
-  .footer-grid a {
-    display: inline-block;
-    padding: 12px 0;
-  }
-
-  .footer-grid li {
-    margin-bottom: 0;
-  }
-
-  .product-layout {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-
-  .product-image {
-    padding: 20px;
-  }
-}
-
-/* ---------- Phone layout for the shop extras and the cart ---------- */
-@media (max-width: 760px) {
-  .extras-grid {
-    grid-template-columns: minmax(0, 1fr);   /* plain 1fr can't shrink below the widest input inside a card */
-  }
-
-  .cart-row {
-    grid-template-columns: 1fr auto;
-  }
-
-  .cart-info {
-    grid-column: 1 / -1;
-  }
-
-  .cart-summary {
-    flex-direction: column;
-    align-items: stretch;
-    text-align: center;
-  }
-}
-
-@media (max-width: 760px) {
-  .checkout-layout {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 760px) {
-  .scroll-hint {
-    display: block;
-    margin-bottom: 0;
-  }
-}
-
-/* ---------- How It Folds page ---------- */
-.fold-intro {
-  color: var(--text-dim);
-  max-width: 60ch;
-  margin: 0 0 24px;
-}
-
-.fold-video {
-  margin: 0 0 32px;
-}
-
-.fold-video video {
-  display: block;
-  width: 100%;
-  height: auto;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.fold-video figcaption {
-  margin-top: 10px;
-  font-size: 0.9rem;
-  color: var(--text-dim);
-}
-
-.fold-steps {
-  margin: 0;
-  padding-left: 1.4em;
-  max-width: 65ch;
-  line-height: 1.6;
-}
-
-.fold-steps li {
-  margin-bottom: 10px;
-}
-
-/* ---------- Product photo (concept render) ---------- */
-.product-image img.product-photo,
-.product-image img[src$="portafold-hero.jpg"] {
-  max-width: 100%;
-  height: auto;
-  border-radius: var(--radius);
-}
-
-.image-note {
-  color: var(--text-dim);
-  font-size: 0.85rem;
-  margin: 10px 0 0;
-}
-
-
-/* =========================================================
-   Home page (index.html)
-   Everything the home page needs is in this one block.
-   Only index.html uses these classes, so they can't change other pages.
-   ========================================================= */
-
-/* Space between home sections. Every section uses the same amount so the page has an even rhythm. */
-.home-section {
-  padding: 72px 0 0;
-}
-
-/* Big section title that sits under a small light-blue .section-label */
-.home-heading {
-  margin: 0 0 28px;
-  font-size: 2.25rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-}
-
-/* A plain link with an arrow, like "Watch the fold animation →" */
-.text-link {
+  color: #fff;
+  font-size: clamp(2.2rem, 6.4vw, 5.25rem);
   font-weight: 700;
-  text-decoration: none;
-}
-
-.text-link:hover {
-  text-decoration: underline;
-}
-
-.text-link:focus-visible,
-.buy-notes a:focus-visible {
-  outline: 3px solid var(--blue-light);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
-
-/* A bigger button for the hero and the closing section */
-.button-large {
-  padding: 14px 28px;
-  font-size: 1.05rem;
-  text-align: center;
-}
-
-/* Home page main buttons: a logo-blue gradient with a soft glow.
-   The text stays dark (var(--bg)); it is 5.4:1 or better on every part of the gradient.
-   The 1px see-through border makes it the same height as the outline button next to it. */
-.home .button:not(.button-outline) {
-  border: 1px solid transparent;
-  background: linear-gradient(135deg, var(--logo-glow), var(--blue) 50%, var(--logo-electric));
-  box-shadow: 0 6px 24px rgba(16, 144, 238, 0.35);
-}
-
-.home .button:not(.button-outline):hover {
-  background: var(--logo-glow);
-}
-
-/* Outline buttons on the home page get a faint chrome edge */
-.home .button-outline {
-  border-color: rgba(236, 241, 246, 0.3);
-}
-
-/* Home section labels: the logo's glow blue, with a short electric-blue line in front */
-.home .section-label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--logo-glow);
-}
-
-.home .section-label::before {
-  content: "";
-  width: 24px;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--logo-electric), var(--logo-glow));
-}
-
-/* The closing box centers its label, so the line goes on both sides there */
-.home-cta .section-label {
-  justify-content: center;
-}
-
-.home-cta .section-label::after {
-  content: "";
-  width: 24px;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--logo-glow), var(--logo-electric));
-}
-
-/* ---------- 1. Hero ---------- */
-.hero {
-  padding: 64px 0 56px;
-  /* Two soft glows in logo blues: electric behind the photo, royal behind the words */
-  background:
-    radial-gradient(ellipse at 75% 45%, rgba(16, 144, 238, 0.22), transparent 55%),
-    radial-gradient(ellipse at 10% 30%, rgba(1, 57, 151, 0.35), transparent 50%);
-}
-
-.hero-inner {
-  display: grid;
-  grid-template-columns: 1fr 1.25fr;  /* the photo gets a bit more room than the text */
-  gap: 48px;
-  align-items: center;
-}
-
-.hero-title {
-  margin: 0 0 20px;
-}
-
-/* "OTGTech": small line above the product name, in the logo style */
-.hero-brand {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--text);
-  font-size: 1.2rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.hero-brand .tech {
-  color: var(--blue);
-}
-
-/* "PortaFold": the biggest word on the page.
-   Plain chrome-white by default. Browsers that can clip a background to the
-   letters (all current ones) get a chrome-to-blue gradient, like the logo's letters. */
-.hero-product {
-  display: block;
-  color: var(--logo-chrome);
-  font-size: 4.5rem;
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 1;
-}
-
-@supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  .hero-product {
-    background: linear-gradient(100deg, var(--logo-chrome) 20%, var(--logo-glow) 55%, var(--logo-electric) 95%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-}
-
-/* "Organize. Charge. Go.": big, on one line under the name */
-.hero-tagline {
-  margin: 0 0 16px;
-  font-size: 2rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-}
-
-/* "Go." in the logo's pale glow blue, so the line ends on the brand color */
-.hero-tagline span:last-child {
-  color: var(--logo-glow);
-}
-
-.hero-lead {
-  max-width: 36ch;                   /* keep the line short enough to read */
-  margin: 0 0 32px;
-  color: var(--text-dim);
-  font-size: 1.15rem;
-}
-
-.hero-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.hero-price {
-  margin: 20px 0 0;
-  color: var(--text-dim);
-  font-size: 0.95rem;
-}
-
-/* "From $399.00": big and bold, but smaller than the tagline */
-.hero-price {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  margin: 0 0 20px;
-}
-
-.hero-price-from {
-  color: var(--text-dim);
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.hero-price-amount {
-  color: var(--text);
-  font-size: 2rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-
-.hero-price-note {
-  color: var(--text-dim);
-  font-size: 0.95rem;
-}
-
-.hero-photo {
-  margin: 0;
-}
-
-/* ---------- Light-blue photo backdrop (home page only) ----------
-   The renders have a near-white studio background. On their own they look like
-   plain white boxes on the dark page. Two steps turn that white into light blue:
-   1. .photo-tint paints a light-blue gradient behind the photo.
-   2. mix-blend-mode: multiply on the <img> multiplies each photo pixel by the
-      color behind it. White x light blue = light blue, but dark colors (the
-      product, its shadow) stay almost the same. So only the background changes.
-   isolation: isolate keeps the blend inside .photo-tint, so the photo never
-   mixes with the dark page behind it. */
-.home .photo-tint {
-  display: block;
-  isolation: isolate;
-  overflow: hidden;                  /* keeps the photo inside the rounded corners */
-  background: radial-gradient(ellipse at 50% 45%, var(--photo-tint-center) 30%, var(--photo-tint-edge) 100%);
-}
-
-.home .photo-tint img {
-  display: block;
-  width: 100%;
-  mix-blend-mode: multiply;
-}
-
-/* The hero and How-it-works photos are their own rounded panels with a shadow
-   and a thin chrome edge (first shadow, 1px, no blur) */
-.hero-photo .photo-tint,
-.steps-photo .photo-tint {
-  border-radius: 14px;
-  box-shadow: 0 0 0 1px rgba(236, 241, 246, 0.25), 0 24px 60px rgba(0, 0, 0, 0.45);
-}
-
-/* The hero photo also gets a soft electric-blue glow, like the light around the logo */
-.hero-photo .photo-tint {
-  box-shadow: 0 0 0 1px rgba(236, 241, 246, 0.25), 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 90px rgba(16, 144, 238, 0.3);
-}
-
-.hero-photo figcaption,
-.steps-photo figcaption {
-  margin-top: 10px;
-  color: var(--text-dim);
-  font-size: 0.85rem;
-}
-
-/* ---------- 2. Fact strip ---------- */
-.fact-strip {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1px;                          /* the 1px gap shows the border color as dividers */
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  background: var(--border);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-
-.fact-strip li {
-  padding: 20px 16px;
-  /* Slightly lighter at the top, like light on a chrome edge */
-  background: linear-gradient(180deg, var(--raised), var(--card));
-  color: var(--text-dim);
-  text-align: center;
-}
-
-.fact-strip strong {
-  display: block;
-  color: var(--text);
-  font-size: 1.75rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
-}
-
-/* Charging numbers use the glow color, power and battery numbers the electric blue */
-.fact-strip .fact-charge {
-  color: var(--charge);
-}
-
-.fact-strip .fact-power {
-  color: var(--power);
-}
-
-/* ---------- 3. Feature cards ---------- */
-.feature-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-}
-
-/* Chrome-like card edges (feature cards and material cards):
-   the border is see-through, and a second background (a silver-to-blue
-   gradient) shows through it. The first background fills the card.
-   padding-box = inside the border only, border-box = under the border too. */
-.feature {
-  padding: 24px;
-  border: 1px solid transparent;
-  border-top: 3px solid var(--blue);   /* colored top edge, blue by default; it covers the gradient */
-  border-radius: var(--radius);
-  background:
-    linear-gradient(var(--card), var(--card)) padding-box,
-    linear-gradient(160deg, rgba(236, 241, 246, 0.35), var(--border) 35%, var(--border) 65%, rgba(16, 144, 238, 0.6)) border-box;
-}
-
-.feature-charge {
-  border-top-color: var(--charge);
-}
-
-.feature-power {
-  border-top-color: var(--logo-chrome);
-}
-
-.feature h3 {
-  margin: 0 0 10px;
-  font-size: 1.1rem;
-}
-
-.feature p {
-  margin: 0;
-  color: var(--text-dim);
-}
-
-/* ---------- 4. How it works (three steps) ---------- */
-/* A full-width band in the card color, so this section stands apart */
-.home-band {
-  margin-top: 72px;
-  padding: 64px 0;
-  background: var(--card);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-
-.steps-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 48px;
-  align-items: center;
-}
-
-/* The photo comes after the steps in the HTML (so phones read the steps first),
-   and order: -1 moves it to the left column on bigger screens. */
-.steps-photo {
-  margin: 0;
-  order: -1;
-}
-
-/* Numbered steps. The numbers come from a CSS counter, so the HTML stays a plain <ol>. */
-.steps {
-  margin: 0 0 24px;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-}
-
-.steps li {
-  position: relative;
-  padding: 0 0 20px 56px;
-  counter-increment: step;
-}
-
-.steps li::before {
-  content: counter(step);
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--raised);
-  color: var(--blue-light);
-  font-weight: 800;
-  line-height: 36px;
-  text-align: center;
-}
-
-.steps h3 {
-  margin: 0 0 4px;
-  font-size: 1.1rem;
-  line-height: 38px;                 /* lines the title up with the number circle */
-}
-
-.steps p {
-  margin: 0;
-  color: var(--text-dim);
-}
-
-/* ---------- 5. Material cards ---------- */
-.material-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-
-.material-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;                  /* keeps the photo inside the rounded corners */
-  border: 1px solid transparent;     /* chrome-like edge, same trick as .feature */
-  border-radius: 14px;
-  background:
-    linear-gradient(var(--card), var(--card)) padding-box,
-    linear-gradient(160deg, rgba(236, 241, 246, 0.35), var(--border) 35%, var(--border) 65%, rgba(16, 144, 238, 0.6)) border-box;
-  color: var(--text);
-  text-decoration: none;
-  transition: transform 0.2s ease;
-}
-
-/* On hover the edge turns logo blue (the second background is the edge, see above) */
-.material-card:hover {
-  background:
-    linear-gradient(var(--card), var(--card)) padding-box,
-    linear-gradient(160deg, var(--logo-glow), var(--logo-electric)) border-box;
-  transform: translateY(-3px);
-}
-
-.material-card:focus-visible {
-  outline: 3px solid var(--blue-light);
-  outline-offset: 3px;
-}
-
-
-.material-body {
-  display: grid;
-  grid-template-columns: 1fr auto;   /* name on the left, price on the right */
-  align-items: baseline;             /* the name and the bigger price share one baseline */
-  gap: 4px 16px;
-  padding: 20px 24px 24px;
-}
-
-.material-name {
-  font-size: 1.3rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.material-price {
-  font-size: 1.6rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-.material-colors {
-  grid-column: 1 / -1;
-  color: var(--text-dim);
-}
-
-.material-go {
-  grid-column: 1 / -1;
-  margin-top: 12px;
-  color: var(--blue-light);
-  font-weight: 700;
-}
-
-.material-card:hover .material-go {
-  text-decoration: underline;
-}
-
-/* The short list under the cards: battery, cable, bundle */
-.buy-notes {
-  margin: 20px 0 0;
-  padding: 0 0 0 1.2em;
-  color: var(--text-dim);
-}
-
-.buy-notes li {
-  margin-bottom: 4px;
-}
-
-/* ---------- 6. Closing call to action ---------- */
-/* The closing box: royal blue from the logo fading into the raised-panel color,
-   with a chrome-to-blue edge (same see-through border trick as the cards) */
-.home-cta {
-  padding: 56px 24px;
-  border: 1px solid transparent;
-  border-radius: 16px;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(1, 57, 151, 0.6), transparent 70%) padding-box,
-    linear-gradient(var(--raised), var(--raised)) padding-box,
-    linear-gradient(160deg, rgba(236, 241, 246, 0.4), var(--border) 40%, rgba(16, 144, 238, 0.7)) border-box;
-  text-align: center;
-}
-
-.home-cta .home-heading {
-  margin-bottom: 12px;
-}
-
-.home-cta-text {
-  max-width: 48ch;
-  margin: 0 auto 28px;
-  color: var(--text-dim);
-}
-
-.home-cta-buttons {
-  justify-content: center;
-}
-
-/* People who ask their device for less motion: no lifting cards */
-@media (prefers-reduced-motion: reduce) {
-  .material-card {
-    transition: none;
-  }
-
-  .material-card:hover {
-    transform: none;
-  }
-}
-
-/* ---------- Home page on tablets ---------- */
-@media (max-width: 960px) {
-  .feature-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .hero-product {
-    font-size: 3.75rem;
-  }
-}
-
-/* ---------- Home page on phones ---------- */
-@media (max-width: 760px) {
-  .home-section {
-    padding-top: 48px;
-  }
-
-  .home-heading {
-    margin-bottom: 20px;
-    font-size: 1.65rem;
-  }
-
-  .hero {
-    padding: 32px 0 40px;
-  }
-
-  /* One column: words first, then the photo */
-  .hero-inner,
-  .steps-layout {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-
-  .hero-product {
-    font-size: 3.25rem;
-  }
-
-  .hero-tagline {
-    font-size: 1.6rem;
-  }
-
-  .steps-photo {
-    order: 0;                        /* back under the steps */
-  }
-
-  .hero-lead {
-    margin-bottom: 24px;
-    font-size: 1.05rem;
-  }
-
-  /* Full-width buttons are easier to tap */
-  .hero-buttons .button {
-    flex: 1 1 100%;
-  }
-
-  .fact-strip {
-    grid-template-columns: 1fr 1fr;  /* 2 x 2 on phones */
-  }
-
-  .fact-strip strong {
-    font-size: 1.5rem;
-  }
-
-  .feature-grid,
-  .material-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .home-band {
-    margin-top: 48px;
-    padding: 48px 0;
-  }
-
-  .home-cta {
-    padding: 40px 20px;
-  }
-}
-
-/* ---------- About page: AI-use disclosure list ---------- */
-#ai-use {
-  scroll-margin-top: 90px;           /* so the footer link doesn't land under the sticky header */
-}
-
-.ai-list {
-  list-style: none;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 0;
-  text-align: left;                  /* the About sections are centered; a list reads better left-aligned */
-  color: var(--text-dim);
-}
-
-.ai-list li {
-  margin: 0 0 10px;
-}
-
-.ai-list strong {
-  color: var(--text);
-}
-
-/* =========================================================
-   Premium home refresh — quieter, cleaner, product-first.
-   Scoped to the homepage so the other pages keep their layout.
-   ========================================================= */
-body:has(main.home) {
-  font-family: "Inter", system-ui, sans-serif;   /* Inter on every page (the brief and the judges' "consistent fonts" want one font) */
-  background: #080f19;
-  letter-spacing: -0.01em;
-}
-
-body:has(main.home) .site-header {
-  background: rgba(10, 18, 29, 0.94);
-  backdrop-filter: blur(18px);
-  border-bottom-color: rgba(159, 176, 194, 0.14);
-}
-
-body:has(main.home) .header-inner {
-  min-height: 76px;
-}
-
-body:has(main.home) .nav-links a {
-  font-size: 0.9rem;
-  font-weight: 600;
-  transition: color 180ms ease, background 180ms ease;
-}
-
-.home .hero {
-  position: relative;
-  overflow: hidden;
-  padding: clamp(76px, 9vw, 124px) 0 clamp(70px, 8vw, 108px);
-  background:
-    radial-gradient(ellipse at 78% 48%, rgba(43, 140, 255, 0.13), transparent 42%),
-    linear-gradient(180deg, #0d1928 0%, #080f19 100%);
-}
-
-.home .hero-inner {
-  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-  gap: clamp(38px, 6vw, 82px);
-}
-
-.home .hero-title {
-  margin-bottom: 22px;
-}
-
-.home .hero-brand {
-  margin-bottom: 12px;
-  color: #b8c9dc;
-  font-size: 0.92rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.home .hero-product {
-  color: #f5f8fc;
-  font-size: clamp(4rem, 6.3vw, 6.1rem);
-  font-weight: 700;
-  letter-spacing: -0.075em;
-  line-height: 0.98;
-}
-
-.home .hero-product,
-.home .hero-product:hover {
-  background: none;
-  -webkit-background-clip: initial;
-  background-clip: initial;
-}
-
-.home .hero-tagline {
-  margin-bottom: 18px;
-  color: #eaf2fb;
-  font-size: clamp(1.45rem, 2.3vw, 2rem);
-  font-weight: 600;
-  letter-spacing: -0.055em;
-}
-
-.home .hero-tagline span:last-child {
-  color: #82c4ff;
-}
-
-.home .hero-lead {
-  max-width: 34ch;
-  margin-bottom: 26px;
-  color: #aebed0;
-  font-size: 1.04rem;
-  line-height: 1.8;
-}
-
-.home .hero-price {
-  gap: 6px 12px;
-  margin-bottom: 24px;
-}
-
-.home .hero-price-amount {
-  font-size: 2.15rem;
-  letter-spacing: -0.06em;
-}
-
-.home .hero-price-note {
-  font-size: 0.82rem;
-}
-
-.home .button-large {
-  min-height: 52px;
-  padding: 14px 23px;
-  border-radius: 999px;
-  font-size: 0.92rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-}
-
-.home .button:not(.button-outline) {
-  background: #eaf4ff;
-  color: #071525;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
-}
-
-.home .button:not(.button-outline):hover {
-  background: #cfe6ff;
-  transform: translateY(-1px);
-}
-
-.home .button-outline {
-  border-color: rgba(196, 216, 238, 0.32);
-  color: #eaf2fb;
-  background: rgba(255, 255, 255, 0.025);
-}
-
-.home .button-outline:hover {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.home .hero-photo .photo-tint {
-  border-radius: 22px;
-  box-shadow: 0 0 0 1px rgba(224, 237, 250, 0.22), 0 30px 85px rgba(0, 0, 0, 0.42);
-}
-
-.home .hero-photo img {
-  display: block;
-}
-
-.home .hero-photo figcaption,
-.home .steps-photo figcaption {
-  padding-left: 3px;
-  color: #8296ac;
-  font-size: 0.78rem;
-}
-
-.home .fact-strip {
-  margin-top: -1px;
-  border-color: rgba(159, 176, 194, 0.16);
-  border-radius: 16px;
-  background: rgba(159, 176, 194, 0.13);
-}
-
-.home .fact-strip li {
-  padding: 25px 14px;
-  background: #101c2a;
-  font-size: 0.84rem;
-}
-
-.home .fact-strip strong {
-  margin-bottom: 4px;
-  font-size: 1.8rem;
-  font-weight: 700;
-  letter-spacing: -0.055em;
-}
-
-.home .home-section {
-  padding-top: clamp(76px, 8vw, 104px);
-}
-
-.home .section-label {
-  color: #8fcaff;
-  font-size: 0.72rem;
-  letter-spacing: 0.17em;
-}
-
-.home .section-label::before,
-.home-cta .section-label::after {
-  width: 18px;
-  height: 1px;
-  opacity: 0.8;
-}
-
-.home .home-heading {
-  max-width: 19ch;
-  margin-bottom: 34px;
-  color: #f1f6fc;
-  font-size: clamp(2rem, 3.5vw, 3rem);
-  font-weight: 650;
-  letter-spacing: -0.065em;
-  line-height: 1.08;
-}
-
-.home .feature-grid {
-  gap: 14px;
-}
-
-.home .feature {
-  min-height: 190px;
-  padding: 26px 23px;
-  border: 1px solid rgba(159, 176, 194, 0.16);
-  border-top: 1px solid rgba(143, 202, 255, 0.5);
-  border-radius: 14px;
-  background: linear-gradient(155deg, rgba(23, 39, 57, 0.9), rgba(14, 25, 39, 0.9));
-}
-
-.home .feature h3 {
-  margin-bottom: 12px;
-  color: #edf5fd;
-  font-size: 1rem;
-  font-weight: 650;
-  letter-spacing: -0.035em;
-}
-
-.home .feature p {
-  color: #a8b8ca;
-  font-size: 0.9rem;
-  line-height: 1.75;
-}
-
-.home .home-band {
-  margin-top: 80px;
-  padding: clamp(62px, 7vw, 90px) 0;
-  background: #0d1927;
-  border-top-color: rgba(159, 176, 194, 0.13);
-  border-bottom-color: rgba(159, 176, 194, 0.13);
-}
-
-.home .steps-layout {
-  gap: clamp(36px, 6vw, 76px);
-}
-
-.home .steps-photo .photo-tint {
-  border-radius: 18px;
-  box-shadow: 0 0 0 1px rgba(224, 237, 250, 0.16), 0 22px 60px rgba(0, 0, 0, 0.3);
-}
-
-.home .steps li {
-  padding-bottom: 24px;
-}
-
-.home .steps li::before {
-  border-color: rgba(143, 202, 255, 0.35);
-  background: #14263a;
-  color: #9bd0ff;
-  font-weight: 700;
-}
-
-.home .steps h3 {
-  color: #edf5fd;
-  font-size: 1rem;
-  font-weight: 650;
-}
-
-.home .steps p {
-  color: #a8b8ca;
-  font-size: 0.9rem;
-  line-height: 1.75;
-}
-
-.home .material-grid {
-  gap: 22px;
-}
-
-.home .material-card {
-  border: 1px solid rgba(159, 176, 194, 0.17);
-  border-radius: 18px;
-  background: #101c2a;
-  transition: transform 220ms ease, border-color 220ms ease;
-}
-
-.home .material-card:hover {
-  border-color: rgba(143, 202, 255, 0.55);
-  background: #101c2a;
-  transform: translateY(-4px);
-}
-
-.home .material-card .photo-tint {
-  overflow: hidden;
-  background: #e8f0f8;
-}
-
-.home .material-card img {
-  display: block;
-  transition: transform 350ms ease;
-}
-
-.home .material-card:hover img {
-  transform: scale(1.025);
-}
-
-.home .material-body {
-  padding: 22px 24px 24px;
-}
-
-.home .material-name {
-  font-size: 1.15rem;
-  font-weight: 650;
-  letter-spacing: -0.04em;
-}
-
-.home .material-price {
-  color: #f2f7fc;
-  font-size: 1.45rem;
-  font-weight: 700;
+  line-height: 1.02;
   letter-spacing: -0.05em;
 }
 
-.home .material-colors,
-.home .buy-notes {
-  color: #9fb1c4;
-  font-size: 0.88rem;
+.about-who {
+  display: grid;
+  gap: 32px 64px;
+  align-items: center;
+  padding-bottom: clamp(48px, 7vw, 96px);
 }
 
-.home .material-go {
-  color: #9bd0ff;
-  font-size: 0.9rem;
+.about-who p:last-child { margin: 0; }
+
+@media (min-width: 900px) {
+  .about-who { grid-template-columns: 1fr 1.25fr; }
 }
 
-.home .home-cta {
-  padding: clamp(44px, 6vw, 72px) 24px;
-  border: 1px solid rgba(159, 176, 194, 0.18);
-  border-radius: 20px;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(43, 140, 255, 0.16), transparent 65%),
-    #101c2a;
-}
-
-.home .home-cta .home-heading {
-  max-width: none;
-  margin-bottom: 12px;
-}
-
-.home .home-cta-text {
-  color: #aebed0;
-  font-size: 0.95rem;
-  line-height: 1.75;
-}
-
-body:has(main.home) .site-footer {
-  margin-top: 80px;
-  background: #070d15;
-  border-top-color: rgba(159, 176, 194, 0.13);
-}
-
-body:has(main.home) .disclaimer {
-  color: #8193a7;
-}
-
-@media (max-width: 960px) {
-  .home .hero-inner {
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
-  }
-
-  .home .hero-product {
-    font-size: clamp(3.5rem, 7vw, 5rem);
-  }
-}
-
-@media (max-width: 760px) {
-  .home .hero {
-    padding: 52px 0 54px;
-  }
-
-  .home .hero-inner {
-    grid-template-columns: 1fr;
-    gap: 34px;
-  }
-
-  .home .hero-product {
-    font-size: clamp(3.6rem, 16vw, 5rem);
-  }
-
-  .home .hero-tagline {
-    font-size: 1.55rem;
-  }
-
-  .home .hero-buttons .button {
-    flex: 1 1 100%;
-  }
-
-  .home .fact-strip li {
-    padding: 19px 10px;
-  }
-
-  .home .fact-strip strong {
-    font-size: 1.55rem;
-  }
-
-  .home .home-section {
-    padding-top: 58px;
-  }
-
-  .home .feature {
-    min-height: 0;
-  }
-
-  .home .home-band {
-    margin-top: 58px;
-    padding: 58px 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home .button:not(.button-outline):hover,
-  .home .material-card:hover {
-    transform: none;
-  }
-
-  .home .material-card img {
-    transition: none;
-  }
-}
-
-/* ---------- About page: team ---------- */
 .team-ceo {
-  margin: 0 0 24px;
-  font-size: 1.1rem;
-  color: var(--text-dim);
+  margin: 36px 0 44px;
+  font-size: 1.15rem;
 }
 
 .team-ceo strong,
-.team-lead strong {
-  color: var(--text);
-  font-size: 1.1rem;
-}
+.team-lead strong { letter-spacing: -0.02em; }
+
+.team-ceo strong { font-size: 1.75rem; letter-spacing: -0.035em; }
 
 .team-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 40px 28px;
 }
 
-.about-card .team-lead {
-  margin: 0 0 14px;                  /* .about-card p sets margin 0, so this needs the same weight */
-  color: var(--text-dim);
-}
+.team-dept { padding-top: 16px; border-top: 2px solid var(--navy); }
+.team-dept h3 { color: var(--royal); }
+.team-lead { margin: 18px 0 0; }
+.team-lead strong { font-size: 1.15rem; }
 
 .team-list {
-  margin: 0;
+  display: grid;
+  gap: 14px;
+  margin: 14px 0 0;
   padding: 0;
   list-style: none;
-  color: var(--text-dim);
-  font-size: 0.95rem;
 }
 
-.team-list li {
-  margin: 0 0 6px;
-}
+.team-list strong { display: block; }
 
-/* ---------- Home hero slider: leather and carbon fiber ----------
-   The pictures are stacked in the same box. Only .is-active is visible; the others are
-   see-through (opacity 0). The transition makes the change a slow fade, not a jump.
-   The box's backdrop also fades between a warm tint (leather) and the cool light blue
-   (carbon fiber): see ::before. */
-.hero-cycle {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  touch-action: pan-y;                /* lets the page scroll up and down, while we catch left and right swipes */
-}
-
-/* Warm backdrop for the leather picture. It sits behind the pictures and fades in and out. */
-.hero-cycle::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 45%, #f6ece0 30%, #e6d2b9 100%);
-  opacity: 1;
-  transition: opacity 1000ms ease;
-}
-
-.hero-cycle[data-slide="1"]::before {
-  opacity: 0;
-}
-
-.home .hero-cycle .hero-slide {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  opacity: 0;
-  transform: scale(1.025);            /* a tiny zoom-out as each picture fades in */
-  transition: opacity 1000ms ease, transform 1400ms ease;
-}
-
-.home .hero-cycle .hero-slide.is-active {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/* The round arrow in the bottom-right corner of the picture */
-.hero-next {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  z-index: 3;
+.ai-use {
   display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1.5px solid rgba(13, 20, 28, 0.55);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.35);
-  color: #0d141c;
-  cursor: pointer;
-  transition: background 200ms ease, transform 200ms ease;
+  gap: 32px 64px;
+  padding-top: clamp(56px, 7vw, 96px);
+  margin-top: var(--section);
+  border-top: 1px solid var(--line);
 }
 
-.hero-next:hover {
-  background: rgba(255, 255, 255, 0.75);
-  transform: translateX(2px);
+.ai-use .lead { margin: 18px 0 0; }
+.ai-list { margin: 0; padding: 0; list-style: none; }
+.ai-list li { padding: 18px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.ai-list li:first-child { padding-top: 0; }
+.ai-list li:last-child { border-bottom: 0; }
+
+@media (min-width: 900px) {
+  .ai-use { grid-template-columns: 1fr 1.25fr; }
 }
 
-.hero-next:focus-visible {
-  outline: 3px solid var(--blue);
-  outline-offset: 3px;
+/* Contact */
+.contact-layout {
+  display: grid;
+  align-items: start;
+  gap: 48px clamp(48px, 8vw, 120px);
 }
 
-/* Thin line along the bottom of the picture that fills while the picture is showing */
-.hero-progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
-  height: 3px;
-  background: rgba(13, 20, 28, 0.12);
+.contact-list { margin: 0; padding: 0; list-style: none; }
+
+.contact-list li {
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
 }
 
-.hero-progress span {
-  display: block;
-  width: 0;
-  height: 100%;
-  background: var(--logo-electric);
-}
+.contact-list strong { display: block; color: var(--quiet); font-size: 0.95rem; font-weight: 500; }
 
-.hero-cycle.is-playing .hero-progress span {
-  animation: hero-fill 4500ms linear forwards;      /* keep this the same as HERO_SECONDS in js/home.js */
-}
-
-@keyframes hero-fill {
-  from { width: 0; }
-  to { width: 100%; }
-}
-
-/* Under the picture: the material buttons on the left, the price and colors on the right */
-.hero-info {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 14px;
-}
-
-.hero-toggle {
-  display: flex;
-  gap: 8px;
-}
-
-.hero-slide-info {
-  margin: 0;
-  text-align: right;
-}
-
-.hero-slide-price {
-  display: block;
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-}
-
-.hero-slide-colors {
-  display: block;
-  margin-top: 2px;
-  color: var(--text-dim);
-  font-size: 0.82rem;
-}
-
-.hero-toggle-button {
-  padding: 7px 15px;
-  border: 1px solid rgba(159, 176, 194, 0.28);
-  border-radius: 999px;
-  background: none;
-  color: var(--text-dim);
-  font: inherit;
-  font-size: 0.85rem;
+.contact-list a {
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
   font-weight: 600;
-  cursor: pointer;
-  transition: background 200ms ease, color 200ms ease, border-color 200ms ease;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
 
-.hero-toggle-button:hover {
-  color: var(--text);
-}
-
-.hero-toggle-button.is-active {
-  border-color: var(--text);
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--text);
-}
-
-.hero-toggle-button:focus-visible {
-  outline: 3px solid var(--blue-light);
-  outline-offset: 3px;
-}
-
-@media (max-width: 760px) {
-  .hero-info {
-    flex-wrap: wrap;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-cycle::before,
-  .home .hero-cycle .hero-slide {
-    transition: none;
-    transform: none;
-  }
-
-  .hero-cycle.is-playing .hero-progress span {
-    animation: none;
-  }
-}
-
-
-/* ---------- Articles (hidden pages: articles.html and article.html) ---------- */
-.article-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.contact-form {
   display: grid;
-  gap: 20px;
+  gap: 18px;
+  padding: clamp(22px, 3.4vw, 44px);
+  background: var(--sheet);
+  border-radius: 20px;
 }
+
+.contact-form h2 { font-size: 1.75rem; }
+.contact-form .button { justify-self: start; }
+
+@media (min-width: 900px) {
+  .contact-layout { grid-template-columns: 1fr 1.25fr; }
+}
+
+/* 404 */
+.not-found img { width: min(100%, 560px); margin: -24px 0 8px -40px; mix-blend-mode: multiply; }
+.not-found .button-row { margin-top: 28px; }
+
+/* Articles (hidden pages: articles.html and article.html) */
+.article-list { margin: 0; padding: 0; list-style: none; }
 
 .article-card {
   display: grid;
-  grid-template-columns: 240px 1fr;
-  gap: 20px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-}
-
-.article-card:not(:has(.article-card-image)) {
-  grid-template-columns: 1fr;
+  align-items: center;
+  gap: 20px clamp(24px, 4vw, 56px);
+  padding: clamp(24px, 3.5vw, 44px) 0;
+  border-top: 2px solid var(--navy);
 }
 
 .article-card-image {
   width: 100%;
   aspect-ratio: 3 / 2;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: 14px;
 }
 
-.article-card-title {
-  font-size: 1.3rem;
-  margin: 0 0 6px;
-}
+.article-card-title { font-size: clamp(1.5rem, 3vw, 2.25rem); }
+.article-card-title a { color: inherit; text-decoration: none; }
 
-.article-card-title a {
-  color: var(--text);
-  text-decoration: none;
-}
-
-.article-card-title a:hover,
-.article-card-title a:focus-visible {
-  color: var(--blue-light);
+.article-card-title a:hover {
+  color: var(--royal);
   text-decoration: underline;
 }
 
-.article-meta {
-  color: var(--text-dim);
-  font-size: 0.9rem;
-  margin: 0 0 10px;
+.article-card-text p:last-child { margin: 0; }
+.article-meta { margin: 12px 0; color: var(--quiet); font-size: 0.95rem; }
+
+@media (min-width: 760px) {
+  .article-card:has(.article-card-image) { grid-template-columns: 20rem minmax(0, 1fr); }
 }
 
-.articles-empty {
-  background: var(--card);
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
-  padding: 24px;
-  color: var(--text-dim);
-}
-
-.article-page {
-  max-width: 760px;
-}
-
-.article-figure {
-  margin: 20px 0;
-}
-
-.article-figure img {
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius);
-}
-
-.article-figure figcaption {
-  color: var(--text-dim);
-  font-size: 0.85rem;
-  margin-top: 6px;
-}
+.article-page { max-width: 46rem; }
+.article-page h1 { font-size: clamp(2.4rem, 6vw, 4.25rem); }
+.article-figure { margin: 28px 0 36px; }
+.article-figure img { display: block; width: 100%; border-radius: 20px; }
+.article-figure figcaption { margin-top: 12px; }
+.article-body { font-size: 1.125rem; line-height: 1.7; }
 
 .article-body h2,
 .article-sources h2 {
-  font-size: 1.2rem;
-  margin: 28px 0 8px;
-}
-
-.article-body p,
-.article-body li {
-  line-height: 1.7;
+  margin: 2em 0 0.6em;
+  font-size: 1.6rem;
 }
 
 .article-sources,
 .article-ai {
-  border-top: 1px solid var(--border);
-  margin-top: 32px;
-  padding-top: 16px;
-  color: var(--text-dim);
-  font-size: 0.9rem;
+  margin-top: 40px;
+  padding-top: 24px;
+  color: var(--quiet);
+  font-size: 0.95rem;
+  border-top: 1px solid var(--line);
 }
 
-.article-back {
-  margin-top: 28px;
+.article-sources h2 { margin-top: 0; font-size: 1.2rem; }
+.article-back { margin: 32px 0 0; font-weight: 600; }
+
+/* ---------- 10. Footer ---------- */
+
+.site-footer { padding: 72px 0 48px; }
+.home-page .site-footer { padding-top: 24px; }
+.home-page .site-footer::before { display: none; }
+
+.footer-grid {
+  display: grid;
+  gap: 40px 64px;
 }
 
-@media (max-width: 700px) {
-  .article-card {
-    grid-template-columns: 1fr;
-  }
+.footer-grid p { max-width: 40ch; }
+
+.footer-name {
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
 }
 
-/* ---------- Skip link: the first thing a keyboard user can reach, jumps past the nav ---------- */
-.skip-link {
-  position: absolute;
-  top: -60px;
-  left: 8px;
-  z-index: 1000;
-  padding: 10px 14px;
-  background: var(--blue);
-  color: var(--bg);
-  font-weight: 700;
-  border-radius: 8px;
+.footer-grid ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-pages { columns: 2; column-gap: 40px; }
+
+.footer-grid li a {
+  display: inline-block;
+  padding: 8px 0;
+  color: #cfdcea;
   text-decoration: none;
 }
 
-.skip-link:focus {
-  top: 8px;
+.footer-grid li a:hover { color: #fff; text-decoration: underline; }
+
+/* Required on every page by the VE rubric */
+.disclaimer {
+  max-width: none;
+  margin: 48px 0 0;
+  padding-top: 24px;
+  color: var(--quiet);
+  font-size: 0.9rem;
+  border-top: 1px solid var(--line);
 }
 
-/* The skip link moves focus to <main>. That is a target, not a control, so it needs no outline. */
-main:focus {
-  outline: none;
+@media (min-width: 800px) {
+  .footer-grid { grid-template-columns: 1.4fr 1.2fr 1fr; }
+}
+
+@media (max-width: 799px) {
+  .footer-grid li a { padding: 11px 0; }   /* 44px tall, so it's easy to tap */
+}
+
+/* ---------- Less motion, for people whose device asks for it ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
