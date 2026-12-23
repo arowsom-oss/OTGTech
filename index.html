@@ -6,7 +6,7 @@
   <title>OTGTech | Organize. Charge. Go.</title>
   <meta name="description" content="OTGTech makes the PortaFold, a case that unfolds into a desk mat with wireless charging built in.">
   <link rel="canonical" href="https://getportafold.com/">
-  <meta name="theme-color" content="#0d141c">
+  <meta name="theme-color" content="#edf3f9">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OTGTech">
   <meta property="og:title" content="OTGTech | Organize. Charge. Go.">
@@ -15,12 +15,9 @@
   <meta property="og:image" content="https://getportafold.com/images/portafold-hero.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="images/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="home-page">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
@@ -44,204 +41,181 @@
     </div>
   </header>
 
-  <main id="main" tabindex="-1" class="home">
+  <main id="main" tabindex="-1">
 
-    <!-- ===== 1. Hero: what it is, the product, one main button ===== -->
+    <!-- ===== 1. Hero: the name as wide as the page, with the open mat lying across it =====
+         The two pictures are cut-outs (no background), so they sit right on the page.
+         js/home.js switches between them and fills in the price and colors from products.js. -->
     <section class="hero">
       <div class="container hero-inner">
-        <div class="hero-text">
-          <!-- The one h1 on the page: the firm (small, in the logo style) and the product name (big).
-               The tagline (the brief's subhead) is a plain paragraph right under it. -->
-          <h1 class="hero-title">
-            <span class="hero-brand">OTG<span class="tech">Tech</span></span>
-            <span class="hero-product">PortaFold</span>
-          </h1>
-          <p class="hero-tagline"><span>Organize.</span> <span>Charge.</span> <span>Go.</span></p>
-          <p class="hero-lead">A case that unfolds into a 36" x 18" desk mat, with wireless charging and a power hub built in.</p>
-          <!-- The price sits right above the Shop button. The amount is filled in by js/home.js
-               from products.js, so a price is never typed into the HTML. -->
-          <noscript><p class="notice">Prices and the cart need JavaScript turned on to work.</p></noscript>
-          <p class="hero-price">
-            <span class="hero-price-from">From</span>
-            <span class="hero-price-amount" id="hero-price"></span>
-            <span class="hero-price-note">74 Wh battery included</span>
-          </p>
-          <div class="hero-buttons">
-            <a href="shop.html" class="button button-large">Shop the PortaFold</a>
-            <a href="how-it-folds.html" class="button button-outline button-large">See how it folds</a>
-          </div>
-        </div>
+        <h1 class="hero-title"><span class="visually-hidden">OTGTech </span>PortaFold</h1>
 
         <figure class="hero-photo">
-          <!-- A small slider: two pictures (leather, carbon fiber) that fade into each other.
-               .photo-tint gives each render's white studio background a tint (see style.css).
-               js/home.js changes data-slide and moves the "is-active" class. -->
-          <div class="photo-tint hero-cycle" id="hero-cycle" data-slide="0">
-            <img class="hero-slide is-active" src="images/portafold-open-leather.jpg"
+          <div class="hero-cycle" id="hero-cycle" data-slide="0">
+            <img class="hero-slide is-active" src="images/products/open-leather.webp"
                  alt="The leather PortaFold open as a desk mat: a phone on its stand, a watch pad, an earbuds pad and ports on the left panel, and two plain felt panels"
-                 width="1280" height="720" fetchpriority="high">
-            <img class="hero-slide" src="images/portafold-open-carbon.jpg"
+                 width="1224" height="816" fetchpriority="high" draggable="false">
+            <img class="hero-slide" src="images/products/open-carbon.webp"
                  alt="The carbon fiber PortaFold open as a desk mat, with the same layout: a phone on its stand, a watch pad, an earbuds pad and ports on the left panel, and two plain felt panels"
-                 width="1280" height="720">
-            <button type="button" class="hero-next" aria-label="Show the other material">
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <div class="hero-progress" aria-hidden="true"><span></span></div>
+                 width="1224" height="816" draggable="false">
           </div>
-          <!-- Under the picture: pick a material by hand, and see its price and colors.
-               The price and colors are filled in by js/home.js from products.js. -->
           <div class="hero-info">
             <div class="hero-toggle" role="group" aria-label="Choose which material to preview">
               <button type="button" class="hero-toggle-button is-active" data-material="Leather" aria-pressed="true">Leather</button>
               <button type="button" class="hero-toggle-button" data-material="Carbon fiber" aria-pressed="false">Carbon fiber</button>
             </div>
+            <div class="hero-progress" aria-hidden="true"><span></span></div>
             <p class="hero-slide-info">
               <span class="hero-slide-price" id="hero-slide-price"></span>
               <span class="hero-slide-colors" id="hero-slide-colors"></span>
             </p>
+            <button type="button" class="hero-next" aria-label="Show the other material">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
           </div>
           <figcaption>Concept render. The final PortaFold may look different.</figcaption>
         </figure>
+
+        <div class="hero-text">
+          <p class="hero-tagline">Organize. Charge. Go.</p>
+          <p class="hero-lead">A case that unfolds into a 36" x 18" desk mat, with wireless charging and a power hub built in.</p>
+          <noscript><p class="notice">Prices and the cart need JavaScript turned on to work.</p></noscript>
+          <div class="button-row">
+            <a href="shop.html" class="button">Shop the PortaFold</a>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- ===== 2. Four key numbers, all from the Specs page ===== -->
-    <section class="container" aria-label="Key numbers">
-      <ul class="fact-strip">
-        <li><strong class="fact-charge">65 W</strong> shared charging</li>
-        <li><strong class="fact-power">74 Wh</strong> battery included</li>
-        <li><strong>36" x 18"</strong> open mat</li>
-        <li><strong>2 folds</strong> to close</li>
-      </ul>
+    <!-- ===== 2. The fold: scroll to fold it =====
+         js/fold.js adds the class "is-live" and draws the frames in images/fold/ as you scroll.
+         Without JavaScript, or with "reduce motion" on, this is a normal section with one picture. -->
+    <section class="fold" id="fold">
+      <div class="fold-stage">
+        <div class="container fold-layout">
+          <div>
+            <h2>Two Simple Folds</h2>
+            <p class="lead fold-intro">Three 12" x 18" panels fold into one flat stack, about 12" x 18" x 1". All the electronics sit on one panel, so no wires cross a fold.</p>
+          </div>
+          <figure class="fold-picture">
+            <img id="fold-still" src="images/fold/11.webp" alt="The leather PortaFold partway through its first fold: the right panel is swinging over the middle one" width="1120" height="630" loading="lazy">
+            <canvas id="fold-canvas" width="1120" height="630" hidden></canvas>
+          </figure>
+          <div>
+            <ol class="fold-steps-live" id="fold-steps">
+              <li class="is-active"><h3>Open</h3><p>Three panels side by side make a 36" x 18" desk mat.</p></li>
+              <li><h3>First fold</h3><p>The right panel folds over the middle.</p></li>
+              <li><h3>Second fold</h3><p>Then both fold over the left.</p></li>
+              <li><h3>Strap it</h3><p>A flat band holds the stack shut, and it goes in your bag.</p></li>
+            </ol>
+            <a href="how-it-folds.html" class="text-link">Watch the fold animation</a>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- ===== 3. What it does. The four blurbs are the brief's feature copy. ===== -->
-    <section class="home-section">
+    <!-- ===== 3. Power, drawn to scale. Every number is from the Specs page. ===== -->
+    <section class="band power-section">
       <div class="container">
-        <p class="section-label">Why the PortaFold</p>
-        <h2 class="home-heading">One case. Every device. Always ready.</h2>
-        <div class="feature-grid">
-          <div class="feature feature-charge">
-            <h3>Multi-Device Charging</h3>
-            <p>Phone, watch, earbuds and a USB-C device at once, sharing one 65 W power budget.</p>
-          </div>
-          <div class="feature">
-            <h3>Smart Organization</h3>
-            <p>The phone stand, watch pad, earbuds pad and every port live together on one panel. No tangled cords.</p>
-          </div>
-          <div class="feature">
-            <h3>Two Simple Folds</h3>
-            <p>Three 12" x 18" panels fold into one flat stack, about 12" x 18" x 1". All the electronics sit on one panel, so no wires cross a fold.</p>
-          </div>
-          <div class="feature feature-power">
+        <div class="power-head">
+          <h2>65 watts, shared by everything on the mat</h2>
+          <p class="lead">Phone, watch, earbuds and a USB-C device at once, sharing one 65 W power budget.</p>
+        </div>
+        <ul class="watts">
+          <li class="watts-phone" style="--w: 25"><strong>25 W</strong> Phone</li>
+          <li class="watts-watch" style="--w: 5"><strong>5 W</strong> Watch</li>
+          <li class="watts-buds" style="--w: 5"><strong>5 W</strong> Earbuds</li>
+          <li class="watts-usb" style="--w: 30"><strong>30 W</strong> USB ports</li>
+        </ul>
+        <div class="battery">
+          <div>
             <h3>Travel-Ready Battery</h3>
             <p>A 74 Wh battery module is included, under the FAA 100 Wh carry-on limit.</p>
           </div>
+          <div class="gauge">
+            <div class="gauge-bar" aria-hidden="true"><span></span></div>
+            <p class="gauge-labels"><strong>74 Wh included</strong> <span>100 Wh limit</span></p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ===== 4. How it works in three steps. Every fact is from the Specs page. ===== -->
-    <section class="home-section home-band">
-      <div class="container steps-layout">
+    <!-- ===== 4. The electronics panel, with its parts named =====
+         The labels are inside the drawing so they stay lined up with the picture at every size. -->
+    <section class="section">
+      <div class="container panel-layout">
         <div>
-          <p class="section-label">How it works</p>
-          <h2 class="home-heading">Open it. Charge. Go.</h2>
-          <ol class="steps">
-            <li>
-              <h3>Open it</h3>
-              <p>Three 12" x 18" panels unfold into a 36" x 18" desk mat.</p>
-            </li>
-            <li>
-              <h3>Charge</h3>
-              <p>Your phone goes on the Qi2 stand, your earbuds on their pad, and a USB-C device in the hub. They share 65 W.</p>
-            </li>
-            <li>
-              <h3>Go</h3>
-              <p>The right panel folds over the middle, then both fold over the left. A flat band holds the stack shut.</p>
-            </li>
-          </ol>
-          <a href="how-it-folds.html" class="text-link">Watch the fold animation <span aria-hidden="true">→</span></a>
+          <h2>Everything on one panel</h2>
+          <p class="lead">The phone stand, watch pad, earbuds pad and every port live together on one panel. No tangled cords.</p>
         </div>
-
-        <figure class="steps-photo">
-          <div class="photo-tint">
-            <img src="images/portafold-leather-black.jpg"
-                 alt="The black leather PortaFold folded shut, with a flat band and the round OTG badge across the top"
-                 width="1600" height="1067" loading="lazy">
-          </div>
-          <figcaption>Closed: about 12" x 18" x 1". Concept render.</figcaption>
+        <figure class="panel-figure">
+          <svg viewBox="0 0 900 640" role="img" aria-label="The left panel of the PortaFold with its parts labeled: phone stand, watch pad, earbuds pad, USB ports, battery door, and the USB-C port on the left edge where power goes in">
+            <image href="images/products/panel.webp" x="120" y="10" width="684" height="617"/>
+            <line x1="592" y1="104" x2="738" y2="104"/><circle cx="592" cy="104" r="6"/><text x="746" y="110">Phone stand</text>
+            <line x1="604" y1="350" x2="738" y2="350"/><circle cx="604" cy="350" r="6"/><text x="746" y="356">Earbuds pad</text>
+            <line x1="462" y1="394" x2="700" y2="432"/><circle cx="462" cy="394" r="6"/><text x="708" y="440">USB ports</text>
+            <line x1="420" y1="478" x2="668" y2="514"/><circle cx="420" cy="478" r="6"/><text x="676" y="522">Battery door</text>
+            <line x1="376" y1="270" x2="140" y2="204"/><circle cx="376" cy="270" r="6"/><text x="132" y="208" text-anchor="end">Watch pad</text>
+            <line x1="246" y1="312" x2="126" y2="312"/><circle cx="246" cy="312" r="6"/><text x="118" y="318" text-anchor="end">Power in</text>
+          </svg>
         </figure>
       </div>
     </section>
 
-    <!-- ===== 5. The two materials. Prices and colors come from products.js through js/home.js. ===== -->
-    <section class="home-section">
-      <div class="container">
-        <p class="section-label">Choose your material</p>
-        <h2 class="home-heading">Leather or carbon fiber.</h2>
-        <div class="material-grid">
-          <!-- The card photos have empty alt text on purpose: the card's own words
-               ("Leather", the price, the colors) already name it, so a screen reader
-               doesn't read the same card twice. -->
-          <a class="material-card" href="shop.html">
-            <span class="photo-tint">
-              <img src="images/portafold-hero.jpg" alt="" width="1600" height="1067" loading="lazy">
-            </span>
-            <span class="material-body">
-              <span class="material-name">Leather</span>
-              <span class="material-price" data-material-price="Leather"></span>
-              <span class="material-colors" data-material-colors="Leather"></span>
-              <span class="material-go">Shop now <span aria-hidden="true">→</span></span>
-            </span>
-          </a>
-          <a class="material-card" href="shop.html">
-            <span class="photo-tint">
-              <img src="images/portafold-carbon-black.jpg" alt="" width="1600" height="1067" loading="lazy">
-            </span>
-            <span class="material-body">
-              <span class="material-name">Carbon fiber</span>
-              <span class="material-price" data-material-price="Carbon fiber"></span>
-              <span class="material-colors" data-material-colors="Carbon fiber"></span>
-              <span class="material-go">Shop now <span aria-hidden="true">→</span></span>
-            </span>
-          </a>
-        </div>
-        <p class="image-note">Concept renders. The final PortaFold may look different.</p>
-        <!-- What else a buyer should know. Prices are filled in by js/home.js from products.js. -->
-        <ul class="buy-notes">
-          <li>The charging cable is sold separately as the <a href="shop.html">Wired Cord</a> (<span data-price-of="PF-CORD-001"></span>).</li>
-          <li>Want both? The <a href="shop.html#deals">One of Each Bundle</a> is <span data-price-of="PF-BND-ONE"></span>.</li>
-        </ul>
+    <!-- ===== 5. The two materials. Prices and colors come from products.js through js/home.js. =====
+         The pictures have empty alt text on purpose: the words in the link already name them. -->
+    <section aria-labelledby="materials-heading">
+      <h2 class="visually-hidden" id="materials-heading">Leather or carbon fiber</h2>
+      <div class="materials">
+        <a class="material material-leather" href="shop.html">
+          <img src="images/products/leather-brown.webp" alt="" width="997" height="958" loading="lazy">
+          <span class="material-body">
+            <span class="material-name">Leather</span>
+            <span class="material-price" data-material-price="Leather"></span>
+            <span class="material-colors" data-material-colors="Leather"></span>
+            <span class="material-go">Shop now</span>
+          </span>
+        </a>
+        <a class="material material-carbon" href="shop.html">
+          <img src="images/products/carbon-black.webp" alt="" width="997" height="960" loading="lazy">
+          <span class="material-body">
+            <span class="material-name">Carbon fiber</span>
+            <span class="material-price" data-material-price="Carbon fiber"></span>
+            <span class="material-colors" data-material-colors="Carbon fiber"></span>
+            <span class="material-go">Shop now</span>
+          </span>
+        </a>
+      </div>
+      <div class="container buy-notes">
+        <p>Want both? The <a href="shop.html#deals">One of Each Bundle</a> is <span data-price-of="PF-BND-ONE"></span>.</p>
+        <p>The charging cable is sold separately as the <a href="shop.html#accessories">Wired Cord</a> (<span data-price-of="PF-CORD-001"></span>).</p>
       </div>
     </section>
 
-    <!-- ===== 6. Closing call to action ===== -->
-    <section class="home-section">
+    <!-- ===== 6. Closing call to action, which runs straight into the footer ===== -->
+    <section class="band closing">
       <div class="container">
-        <div class="home-cta">
-          <p class="section-label">Made for study, work, travel and home</p>
-          <h2 class="home-heading">Ready to go?</h2>
-          <p class="home-cta-text">The open mat needs a 36" surface, like a library table, dorm desk or work desk.</p>
-          <div class="hero-buttons home-cta-buttons">
-            <a href="shop.html" class="button button-large">Shop the PortaFold</a>
-            <a href="specs.html" class="button button-outline button-large">Compare the specs</a>
+        <h2>Ready to go?</h2>
+        <div class="closing-row">
+          <p class="lead">Made for study, work, travel and home. The open mat needs a 36" surface, like a library table, dorm desk or work desk.</p>
+          <div class="button-row">
+            <a href="shop.html" class="button">Shop the PortaFold</a>
+            <a href="specs.html" class="button button-outline">Compare the specs</a>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer band">
     <div class="container">
       <div class="footer-grid">
         <div>
-          <p class="section-label">OTGTech</p>
+          <p class="footer-name">OTGTech</p>
           <p>OTGTech makes the PortaFold: a case that unfolds into a desk mat, with wireless charging and a power hub built in.</p>
         </div>
-        <div>
-          <p class="section-label">Pages</p>
-          <ul>
+        <nav aria-label="Footer">
+          <ul class="footer-pages">
             <li><a href="shop.html">Shop</a></li>
             <li><a href="how-it-folds.html">How It Folds</a></li>
             <li><a href="specs.html">Specs</a></li>
@@ -250,15 +224,12 @@
             <li><a href="about.html#ai-use">AI use</a></li>
             <li><a href="return-policy.pdf" target="_blank" rel="noopener">Return policy (PDF)</a></li>
           </ul>
-        </div>
-        <div>
-          <p class="section-label">Contact</p>
-          <ul>
-            <li>Email: <a href="mailto:otgtech.ve@gufsd.org">otgtech.ve@gufsd.org</a></li>
-            <li>TikTok: <a href="https://www.tiktok.com/@otgtech" target="_blank" rel="noopener">@otgtech</a></li>
-            <li>Instagram: <a href="https://www.instagram.com/otgtech.ven/" target="_blank" rel="noopener">@otgtech.ven</a></li>
-          </ul>
-        </div>
+        </nav>
+        <ul>
+          <li><a href="mailto:otgtech.ve@gufsd.org">otgtech.ve@gufsd.org</a></li>
+          <li><a href="https://www.tiktok.com/@otgtech" target="_blank" rel="noopener">TikTok @otgtech</a></li>
+          <li><a href="https://www.instagram.com/otgtech.ven/" target="_blank" rel="noopener">Instagram @otgtech.ven</a></li>
+        </ul>
       </div>
       <!-- Required by the VE E-Commerce Website rubric. Wording from the current VE template. -->
       <p class="disclaimer">Disclaimer: This Virtual Enterprise online store is for educational purposes only. (2026-2027 – OTGTech)</p>
@@ -269,5 +240,6 @@
   <script src="js/cart.js"></script>
   <script src="js/nav.js"></script>
   <script src="js/home.js"></script>
+  <script src="js/fold.js"></script>
 </body>
 </html>

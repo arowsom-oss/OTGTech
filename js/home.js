@@ -3,12 +3,6 @@
 // Everything comes from PRODUCTS (products.js) using helpers in cart.js,
 // so when a price changes in products.js the home page changes too.
 
-// Hero price: the cheapest PortaFold of any material, like "$399.00".
-// The word "From" is already in the HTML, next to this span.
-const heroPrice = document.getElementById("hero-price");
-const lowest = Math.min(casePrice("Leather"), casePrice("Carbon fiber"));
-heroPrice.textContent = formatPrice(lowest);
-
 // Material cards: <span data-material-price="Leather"> gets its price, like "$399.00"
 document.querySelectorAll("[data-material-price]").forEach(function (span) {
   span.textContent = formatPrice(casePrice(span.dataset.materialPrice));
@@ -50,7 +44,7 @@ function restartHeroProgress() {
   heroProgress.style.animation = "";
 }
 
-// Show slide number `index`: move the picture, the buttons, the backdrop color and the price
+// Show slide number `index`: move the picture, the buttons and the price
 function showHeroSlide(index) {
   heroIndex = index;
   heroCycle.dataset.slide = index;

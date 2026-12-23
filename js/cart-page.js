@@ -35,10 +35,29 @@ function announce(message) {
   statusEl.textContent = message;
 }
 
+// The small picture for each product. The cord has no picture, so it isn't in the list.
+const CART_PHOTOS = {
+  "PF-LTH-BLK": "leather-black",
+  "PF-LTH-GRY": "leather-gray",
+  "PF-LTH-BRN": "leather-brown",
+  "PF-CF-BLK": "carbon-black",
+  "PF-CF-GRY": "carbon-gray",
+  "PF-BND-ONE": "bundle-one",
+  "PF-BND-OFF": "bundle-office"
+};
+
 // One row of the cart
 function buildRow(line) {
   const product = findProduct(line.sku);
   const row = makeEl("li", "cart-row");
+
+  const photo = CART_PHOTOS[line.sku];
+  if (photo) {
+    const picture = makeEl("img", "cart-thumb");
+    picture.src = "images/products/" + photo + ".webp";
+    picture.alt = "";                 // the product name is right next to it
+    row.appendChild(picture);
+  }
 
   // Name, details and unit price
   const info = makeEl("div", "cart-info");

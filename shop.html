@@ -6,7 +6,7 @@
   <title>Shop the PortaFold | OTGTech</title>
   <meta name="description" content="Buy the PortaFold by OTGTech in leather or carbon fiber.">
   <link rel="canonical" href="https://getportafold.com/shop.html">
-  <meta name="theme-color" content="#0d141c">
+  <meta name="theme-color" content="#edf3f9">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OTGTech">
   <meta property="og:title" content="Shop the PortaFold | OTGTech">
@@ -15,9 +15,6 @@
   <meta property="og:image" content="https://getportafold.com/images/portafold-hero.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="images/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -49,73 +46,73 @@
       <div class="container">
 
         <!-- What the product is, across the top (like a product page on Amazon) -->
-        <p class="section-label">Shop</p>
-        <h1 id="product-name">PortaFold</h1>
+        <div class="page-head">
+          <h1 id="product-name">PortaFold</h1>
+          <p class="lead">A case that unfolds into a 36" x 18" desk mat, with wireless charging pads, a 65 W power hub and a 74 Wh battery built in.</p>
+        </div>
         <noscript><p class="notice">Prices and the cart need JavaScript turned on to work.</p></noscript>
 
         <!-- Below it: the photo on the left, the buying options on the right -->
         <div class="product-layout">
 
-        <!-- Product photo: a 3D concept render of the leather PortaFold (see How It Folds for the disclosure). -->
-        <div class="product-image">
-          <img id="product-image" src="images/portafold-leather-black.jpg" alt="Black leather PortaFold charging organizer" width="1600" height="1067">
-          <p class="image-note" id="image-note">PortaFold in Black Leather</p>
-        </div>
-
-        <!-- The options are a form so they work with a keyboard and screen readers.
-             shop.js (built after products.js exists) reads the choices and finds the matching SKU. -->
-        <form class="product-options" id="product-form">
-          <p class="product-price" id="product-price"></p>
-          <a href="#deals" class="deals-tab">Look for deals</a>
-          <p class="product-blurb">A case that unfolds into a 36" x 18" desk mat, with wireless charging pads, a 65 W power hub and a 74 Wh battery built in.</p>
-
-          <fieldset>
-            <legend>Material</legend>
-            <div class="choice-row">
-              <label class="choice">
-                <input type="radio" name="material" value="Leather" checked>
-                Leather · <span data-material-price="Leather"></span>
-              </label>
-              <label class="choice">
-                <input type="radio" name="material" value="Carbon fiber">
-                Carbon fiber · <span data-material-price="Carbon fiber"></span>
-              </label>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Color</legend>
-            <div class="swatches">
-              <label class="swatch">
-                <input type="radio" name="color" value="Black" checked>
-                <span class="swatch-dot" style="background: #16191d"></span>
-                Black
-              </label>
-              <label class="swatch">
-                <input type="radio" name="color" value="Gray">
-                <span class="swatch-dot" style="background: #5a5f66"></span>
-                Gray
-              </label>
-              <!-- TODO: brown hex is a placeholder, not from the brand sheet -->
-              <label class="swatch">
-                <input type="radio" name="color" value="Brown">
-                <span class="swatch-dot" style="background: #5c4033"></span>
-                Brown
-              </label>
-            </div>
-            <p class="field-note">Carbon fiber comes in Black and Gray only.</p>
-          </fieldset>
-
-          <p class="field-note battery-note">The 74 Wh battery is included. Carry-on only when flying: it's under the FAA 100 Wh limit.</p>
-
-          <div class="quantity-row">
-            <label for="quantity">Quantity</label>
-            <input type="number" id="quantity" name="quantity" value="1" min="1" max="10">
+          <!-- Product photo: a 3D concept render (see How It Folds for the disclosure). shop.js switches it. -->
+          <div class="product-image">
+            <img id="product-image" src="images/products/leather-black.webp" alt="Black leather PortaFold" width="997" height="959">
+            <p class="image-note"><span id="image-note">PortaFold in Black Leather</span>. Concept render.</p>
           </div>
 
-          <button type="submit" class="button" id="add-to-cart">Add to Cart</button>
-          <p class="status-message" id="add-status" role="status"></p>
-        </form>
+          <!-- The options are a form so they work with a keyboard and screen readers.
+               shop.js reads the choices and finds the matching SKU. -->
+          <form class="product-options" id="product-form">
+            <p class="product-price" id="product-price"></p>
+            <a href="#deals" class="text-link">Look for deals</a>
+
+            <fieldset>
+              <legend>Material</legend>
+              <div class="choice-row">
+                <label class="choice">
+                  <input type="radio" name="material" value="Leather" checked>
+                  Leather <span data-material-price="Leather"></span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="material" value="Carbon fiber">
+                  Carbon fiber <span data-material-price="Carbon fiber"></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Color</legend>
+              <div class="swatches">
+                <label class="swatch">
+                  <input type="radio" name="color" value="Black" checked>
+                  <span class="swatch-dot" style="background: #16191d"></span>
+                  Black
+                </label>
+                <label class="swatch">
+                  <input type="radio" name="color" value="Gray">
+                  <span class="swatch-dot" style="background: #5a5f66"></span>
+                  Gray
+                </label>
+                <!-- TODO: brown hex is a placeholder, not from the brand sheet -->
+                <label class="swatch">
+                  <input type="radio" name="color" value="Brown">
+                  <span class="swatch-dot" style="background: #5c4033"></span>
+                  Brown
+                </label>
+              </div>
+              <p class="field-note">Carbon fiber comes in Black and Gray only.</p>
+            </fieldset>
+
+            <div class="buy-row">
+              <label class="form-field" for="quantity">Quantity
+                <input type="number" id="quantity" name="quantity" value="1" min="1" max="10">
+              </label>
+              <button type="submit" class="button" id="add-to-cart">Add to Cart</button>
+            </div>
+            <p class="status-message" id="add-status" role="status"></p>
+            <p class="field-note battery-note">The 74 Wh battery is included. Carry-on only when flying: it's under the FAA 100 Wh limit.</p>
+          </form>
 
         </div>
       </div>
@@ -123,76 +120,87 @@
 
     <section class="page-section">
       <div class="container">
-        <h2 class="section-label" id="deals" tabindex="-1">Deals</h2>
-        <p class="deals-note" id="auto-deals-note" hidden>Mix and match: add any leather and carbon fiber PortaFolds to your cart and the deals apply automatically.</p>
-        <div class="extras-grid extras-grid--two">
+        <div class="deals-head">
+          <h2 id="deals" tabindex="-1">Deals</h2>
+          <p id="auto-deals-note" hidden>Mix and match: add any leather and carbon fiber PortaFolds to your cart and the deals apply automatically.</p>
+        </div>
+        <div class="extras-grid">
 
           <form class="extra-card" data-sku="PF-BND-ONE">
-            <span class="deal-badge" data-badge-of="PF-BND-ONE" hidden></span>
-            <h3 data-name-of="PF-BND-ONE"></h3>
-            <p class="extra-price" data-price-of="PF-BND-ONE"></p>
-            <p class="extra-desc">One leather and one carbon fiber PortaFold, in the colors you choose. <span data-savings-of="PF-BND-ONE"></span></p>
-            <label class="form-field">Leather color
-              <select name="leather-color"></select>
-            </label>
-            <label class="form-field">Carbon fiber color
-              <select name="carbon-color"></select>
-            </label>
-            <label class="form-field">Quantity
-              <input type="number" name="quantity" value="1" min="1" max="10">
-            </label>
-            <button type="submit" class="button">Add to Cart</button>
-            <p class="status-message" role="status"></p>
+            <img class="extra-picture" src="images/products/bundle-one.webp" alt="A brown leather PortaFold in front of a black carbon fiber one" width="1079" height="722" loading="lazy">
+            <div class="extra-body">
+              <h3 data-name-of="PF-BND-ONE"></h3>
+              <p class="extra-price"><span data-price-of="PF-BND-ONE"></span> <span class="deal-badge" data-badge-of="PF-BND-ONE" hidden></span></p>
+              <p class="extra-desc">One leather and one carbon fiber PortaFold, in the colors you choose. <span data-savings-of="PF-BND-ONE"></span></p>
+              <div class="extra-fields">
+                <label class="form-field">Leather color
+                  <select name="leather-color"></select>
+                </label>
+                <label class="form-field">Carbon fiber color
+                  <select name="carbon-color"></select>
+                </label>
+                <label class="form-field">Quantity
+                  <input type="number" name="quantity" value="1" min="1" max="10">
+                </label>
+                <button type="submit" class="button wide">Add to Cart</button>
+              </div>
+              <p class="status-message" role="status"></p>
+            </div>
           </form>
 
           <form class="extra-card" data-sku="PF-BND-OFF">
-            <span class="deal-badge" data-badge-of="PF-BND-OFF" hidden></span>
-            <h3 data-name-of="PF-BND-OFF"></h3>
-            <p class="extra-price" data-price-of="PF-BND-OFF"></p>
-            <p class="extra-desc">Five leather and five carbon fiber PortaFolds for your team. <span data-savings-of="PF-BND-OFF"></span></p>
-            <label class="form-field">Color split (optional)
-              <input type="text" name="colors" maxlength="112" placeholder="Example: 3 Black, 2 Gray leather; 5 Black carbon fiber">
-            </label>
-            <label class="form-field">Quantity
-              <input type="number" name="quantity" value="1" min="1" max="10">
-            </label>
-            <button type="submit" class="button">Add to Cart</button>
-            <p class="status-message" role="status"></p>
+            <img class="extra-picture" src="images/products/bundle-office.webp" alt="Ten PortaFolds in two rows: five carbon fiber behind five leather" width="1235" height="657" loading="lazy">
+            <div class="extra-body">
+              <h3 data-name-of="PF-BND-OFF"></h3>
+              <p class="extra-price"><span data-price-of="PF-BND-OFF"></span> <span class="deal-badge" data-badge-of="PF-BND-OFF" hidden></span></p>
+              <p class="extra-desc">Five leather and five carbon fiber PortaFolds for your team. <span data-savings-of="PF-BND-OFF"></span></p>
+              <div class="extra-fields">
+                <label class="form-field wide">Color split (optional)
+                  <input type="text" name="colors" maxlength="112" placeholder="Example: 3 Black, 2 Gray leather; 5 Black carbon fiber">
+                </label>
+                <label class="form-field">Quantity
+                  <input type="number" name="quantity" value="1" min="1" max="10">
+                </label>
+                <button type="submit" class="button">Add to Cart</button>
+              </div>
+              <p class="status-message" role="status"></p>
+            </div>
           </form>
 
         </div>
-      </div>
-    </section>
 
-    <section class="page-section">
-      <div class="container">
-        <h2 class="section-label">Accessories</h2>
+        <div class="deals-head accessories-head">
+          <h2 id="accessories" tabindex="-1">Accessories</h2>
+        </div>
         <div class="extras-grid">
           <form class="extra-card" data-sku="PF-CORD-001">
-            <h2 data-name-of="PF-CORD-001"></h2>
-            <p class="extra-price" data-price-of="PF-CORD-001"></p>
-            <p class="extra-desc">The PortaFold doesn't come with a cable. This cord plugs into the USB-C port on its left edge to charge it. It can also charge a MacBook from the PortaFold.</p>
-            <label class="form-field">Quantity
-              <input type="number" name="quantity" value="1" min="1" max="10">
-            </label>
-            <button type="submit" class="button">Add to Cart</button>
-            <p class="status-message" role="status"></p>
+            <div class="extra-body">
+              <h3 data-name-of="PF-CORD-001"></h3>
+              <p class="extra-price" data-price-of="PF-CORD-001"></p>
+              <p class="extra-desc">The PortaFold doesn't come with a cable. This cord plugs into the USB-C port on its left edge to charge it. It can also charge a MacBook from the PortaFold.</p>
+              <div class="extra-fields extra-fields-short">
+                <label class="form-field">Quantity
+                  <input type="number" name="quantity" value="1" min="1" max="10">
+                </label>
+                <button type="submit" class="button">Add to Cart</button>
+              </div>
+              <p class="status-message" role="status"></p>
+            </div>
           </form>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer band">
     <div class="container">
       <div class="footer-grid">
         <div>
-          <p class="section-label">OTGTech</p>
+          <p class="footer-name">OTGTech</p>
           <p>OTGTech makes the PortaFold: a case that unfolds into a desk mat, with wireless charging and a power hub built in.</p>
         </div>
-        <div>
-          <p class="section-label">Pages</p>
-          <ul>
+        <nav aria-label="Footer">
+          <ul class="footer-pages">
             <li><a href="shop.html">Shop</a></li>
             <li><a href="how-it-folds.html">How It Folds</a></li>
             <li><a href="specs.html">Specs</a></li>
@@ -201,15 +209,12 @@
             <li><a href="about.html#ai-use">AI use</a></li>
             <li><a href="return-policy.pdf" target="_blank" rel="noopener">Return policy (PDF)</a></li>
           </ul>
-        </div>
-        <div>
-          <p class="section-label">Contact</p>
-          <ul>
-            <li>Email: <a href="mailto:otgtech.ve@gufsd.org">otgtech.ve@gufsd.org</a></li>
-            <li>TikTok: <a href="https://www.tiktok.com/@otgtech" target="_blank" rel="noopener">@otgtech</a></li>
-            <li>Instagram: <a href="https://www.instagram.com/otgtech.ven/" target="_blank" rel="noopener">@otgtech.ven</a></li>
-          </ul>
-        </div>
+        </nav>
+        <ul>
+          <li><a href="mailto:otgtech.ve@gufsd.org">otgtech.ve@gufsd.org</a></li>
+          <li><a href="https://www.tiktok.com/@otgtech" target="_blank" rel="noopener">TikTok @otgtech</a></li>
+          <li><a href="https://www.instagram.com/otgtech.ven/" target="_blank" rel="noopener">Instagram @otgtech.ven</a></li>
+        </ul>
       </div>
       <!-- Required by the VE E-Commerce Website rubric. Wording from the current VE template. -->
       <p class="disclaimer">Disclaimer: This Virtual Enterprise online store is for educational purposes only. (2026-2027 – OTGTech)</p>

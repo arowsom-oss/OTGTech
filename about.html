@@ -6,7 +6,7 @@
   <title>About | OTGTech</title>
   <meta name="description" content="About OTGTech, a Virtual Enterprise firm.">
   <link rel="canonical" href="https://getportafold.com/about.html">
-  <meta name="theme-color" content="#0d141c">
+  <meta name="theme-color" content="#edf3f9">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OTGTech">
   <meta property="og:title" content="About | OTGTech">
@@ -15,9 +15,6 @@
   <meta property="og:image" content="https://getportafold.com/images/portafold-hero.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="images/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -45,70 +42,74 @@
   </header>
 
   <main id="main" tabindex="-1">
+    <!-- The sections and wording started from the About page written by sikandara09
+         (pull request #12), moved into the site's template. -->
     <section class="page-section">
-      <div class="container">
-
-        <!-- The sections, wording and card and button designs below come from the About page
-             written by sikandara09 (pull request #12), moved into the site's template. -->
-        <div class="about-hero">
+      <div class="container about-who">
+        <div>
           <h1>About OTGTech</h1>
-          <p class="about-intro">A Virtual Enterprise firm that makes the PortaFold.</p>
-        </div>
-
-        <div class="about-section">
-          <h2>Who we are</h2>
-          <p>OTGTech is a Virtual Enterprise firm. We make the PortaFold: a case that unfolds into a full desk mat, with wireless charging pads and a power hub built in.</p>
+          <p class="lead">OTGTech is a Virtual Enterprise firm. We make the PortaFold: a case that unfolds into a full desk mat, with wireless charging pads and a power hub built in.</p>
           <p>It is made for study, work, travel and home. Open, it needs a 36" surface, like a library table, a dorm desk or a work desk.</p>
         </div>
+        <img src="images/products/bundle-one.webp" alt="A brown leather PortaFold in front of a black carbon fiber one. Concept render." width="1079" height="722">
+      </div>
+    </section>
 
-        <div class="about-section">
-          <h2>Our mission</h2>
-          <p>Our mission is to eliminate clutter and maximize efficiency.</p>
-        </div>
+    <section class="band mission">
+      <div class="container">
+        <h2 class="visually-hidden">Our mission</h2>
+        <p>Our mission is to eliminate clutter and maximize efficiency.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
 
         <!-- Names and roles from the firm's org chart (Nov 16, 2026). CSO is read as Chief Sales Officer. -->
-        <div class="about-section" id="team">
+        <div id="team">
           <h2>Our team</h2>
           <p class="team-ceo"><strong>Amalia Martinez</strong><br>Chief Executive Officer</p>
           <div class="team-grid">
-            <article class="about-card">
+            <div class="team-dept">
               <h3>Marketing</h3>
               <p class="team-lead"><strong>James Meehan</strong><br>Chief Marketing Officer</p>
               <ul class="team-list">
-                <li>Namiah Santacroce, Marketing Associate</li>
-                <li>Alfonso Garcia, Marketing Associate</li>
+                <li><strong>Namiah Santacroce</strong> Marketing Associate</li>
+                <li><strong>Alfonso Garcia</strong> Marketing Associate</li>
               </ul>
-            </article>
-            <article class="about-card">
+            </div>
+            <div class="team-dept">
               <h3>Sales</h3>
               <p class="team-lead"><strong>Elias Javidi</strong><br>Chief Sales Officer</p>
               <ul class="team-list">
-                <li>Julian Restrepo, Sales Associate</li>
-                <li>Jacob Warner, Sales Associate</li>
+                <li><strong>Julian Restrepo</strong> Sales Associate</li>
+                <li><strong>Jacob Warner</strong> Sales Associate</li>
               </ul>
-            </article>
-            <article class="about-card">
+            </div>
+            <div class="team-dept">
               <h3>Accounting</h3>
               <p class="team-lead"><strong>Maylin Gonzalez</strong><br>Chief Financial Officer</p>
               <ul class="team-list">
-                <li>Sean Furman, Accounting Manager</li>
+                <li><strong>Sean Furman</strong> Accounting Manager</li>
               </ul>
-            </article>
-            <article class="about-card">
+            </div>
+            <div class="team-dept">
               <h3>Technology</h3>
               <p class="team-lead"><strong>Alex Rowsom</strong><br>IT</p>
               <ul class="team-list">
-                <li>Tanner Wills, Technology Associate</li>
-                <li>Ali Sikandar, Technology Associate</li>
+                <li><strong>Tanner Wills</strong> Technology Associate</li>
+                <li><strong>Ali Sikandar</strong> Technology Associate</li>
               </ul>
-            </article>
+            </div>
           </div>
         </div>
 
         <!-- AI-use disclosure, as the VE AI policy asks. Keep it accurate: update it if who made what changes. -->
-        <div class="about-section" id="ai-use">
-          <h2>How we built this site</h2>
-          <p>This is a Virtual Enterprise practice store. We used AI tools (Claude, from Anthropic) to help build it, and we want to be clear about where.</p>
+        <div class="ai-use" id="ai-use">
+          <div>
+            <h2>How we built this site</h2>
+            <p class="lead">This is a Virtual Enterprise practice store. We used AI tools (Claude, from Anthropic) to help build it, and we want to be clear about where.</p>
+          </div>
           <ul class="ai-list">
             <li><strong>Code.</strong> Much of the site's code was written with AI help, then checked in a browser by the team. The product list and prices and the shop page's color and photo picker were written by a student on the team.</li>
             <li><strong>Pictures and videos.</strong> The PortaFold renders and the fold animations are 3D concept art made with AI-assisted code. They are not photos of a real product, and the final PortaFold may look different.</li>
@@ -116,27 +117,19 @@
             <li><strong>Read the code.</strong> The code for this site is public on GitHub, so anyone can read it: <a href="https://github.com/arowsom-oss/OTGTech" target="_blank" rel="noopener">github.com/arowsom-oss/OTGTech</a>.</li>
           </ul>
         </div>
-
-        <div class="about-cta">
-          <h2>See the PortaFold</h2>
-          <p>Prices and colors are on the shop page. Full specs are on the Specs page.</p>
-          <a href="shop.html" class="button">Shop the PortaFold</a>
-        </div>
-
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer band">
     <div class="container">
       <div class="footer-grid">
         <div>
-          <p class="section-label">OTGTech</p>
+          <p class="footer-name">OTGTech</p>
           <p>OTGTech makes the PortaFold: a case that unfolds into a desk mat, with wireless charging and a power hub built in.</p>
         </div>
-        <div>
-          <p class="section-label">Pages</p>
-          <ul>
+        <nav aria-label="Footer">
+          <ul class="footer-pages">
             <li><a href="shop.html">Shop</a></li>
             <li><a href="how-it-folds.html">How It Folds</a></li>
             <li><a href="specs.html">Specs</a></li>
@@ -145,15 +138,12 @@
             <li><a href="about.html#ai-use">AI use</a></li>
             <li><a href="return-policy.pdf" target="_blank" rel="noopener">Return policy (PDF)</a></li>
           </ul>
-        </div>
-        <div>
-          <p class="section-label">Contact</p>
-          <ul>
-            <li>Email: <a href="mailto:otgtech.ve@gufsd.org">otgtech.ve@gufsd.org</a></li>
-            <li>TikTok: <a href="https://www.tiktok.com/@otgtech" target="_blank" rel="noopener">@otgtech</a></li>
-            <li>Instagram: <a href="https://www.instagram.com/otgtech.ven/" target="_blank" rel="noopener">@otgtech.ven</a></li>
-          </ul>
-        </div>
+        </nav>
+        <ul>
+          <li><a href="mailto:otgtech.ve@gufsd.org">otgtech.ve@gufsd.org</a></li>
+          <li><a href="https://www.tiktok.com/@otgtech" target="_blank" rel="noopener">TikTok @otgtech</a></li>
+          <li><a href="https://www.instagram.com/otgtech.ven/" target="_blank" rel="noopener">Instagram @otgtech.ven</a></li>
+        </ul>
       </div>
       <!-- Required by the VE E-Commerce Website rubric. Wording from the current VE template. -->
       <p class="disclaimer">Disclaimer: This Virtual Enterprise online store is for educational purposes only. (2026-2027 – OTGTech)</p>
