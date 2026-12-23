@@ -12,8 +12,11 @@ Plain HTML, CSS and JavaScript. No frameworks and no build step. It is a static 
 
 | Folder or file | What it is |
 |---|---|
-| `*.html` | The eight pages: Home, Shop, How It Folds, Specs, About, Contact, Cart, Checkout |
+| `*.html` | The eight pages: Home, Shop, How It Folds, Specs, About, Contact, Cart, Checkout (plus `404.html`, the "page not found" page) |
 | `css/style.css` | All the styles. The colors are CSS variables at the top. |
+| `js/fold.js` | The home page's scroll-to-fold section. It draws the pictures in `images/fold/` like a flip book |
+| `images/products/` | Cut-out pictures of the PortaFold, with no background |
+| `fonts/` | The Inter font, served from this site, with its license |
 | `js/products.js` | Every product, SKU and price. Every page reads prices from here. |
 | `js/cart.js`, `js/cart-page.js` | The cart: add, change quantity, remove, subtotal |
 | `js/checkout.js`, `js/luhn.js` | Checkout, and the Luhn check for the card number |
