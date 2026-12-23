@@ -131,32 +131,31 @@ caseForm.querySelectorAll('input[name="material"], input[name="color"]').forEach
   input.addEventListener("change", updatePrice);
   input.addEventListener("change", updatePhoto);
 });
-updatePrice();
 
 // Product photos indexed by SKU.
 const PRODUCT_PHOTOS = {
   "PF-LTH-BRN": {
-    file: "images/portafold-hero.jpg",
+    file: "images/products/leather-brown.webp",
     alt: "Brown leather PortaFold",
     caption: "PortaFold in Brown Leather"
   },
   "PF-LTH-BLK": {
-    file: "images/portafold-leather-black.jpg",
+    file: "images/products/leather-black.webp",
     alt: "Black leather PortaFold",
     caption: "PortaFold in Black Leather"
   },
   "PF-LTH-GRY": {
-    file: "images/portafold-leather-gray.jpg",
+    file: "images/products/leather-gray.webp",
     alt: "Gray leather PortaFold",
     caption: "PortaFold in Gray Leather"
   },
   "PF-CF-BLK": {
-    file: "images/portafold-carbon-black.jpg",
+    file: "images/products/carbon-black.webp",
     alt: "Black carbon fiber PortaFold",
     caption: "PortaFold in Black Carbon Fiber"
   },
   "PF-CF-GRY": {
-    file: "images/portafold-carbon-gray.jpg",
+    file: "images/products/carbon-gray.webp",
     alt: "Gray carbon fiber PortaFold",
     caption: "PortaFold in Gray Carbon Fiber"
   }
@@ -165,7 +164,7 @@ function updatePhoto() {
   const product = selectedCase();
 
   const photo =
-    PRODUCT_PHOTOS[product.sku] ||
+    (product && PRODUCT_PHOTOS[product.sku]) ||
     PRODUCT_PHOTOS["PF-LTH-BRN"];
 
   const image = document.getElementById("product-image");
@@ -177,7 +176,26 @@ function updatePhoto() {
   image.alt = photo.alt;
   caption.textContent = photo.caption;
 }
-updatePhoto();   // show the right photo when the page first loads
+
+// Makes everything on the picker match whichever radio buttons are checked RIGHT NOW:
+// Brown grayed out or not, the price, and the photo.
+//
+// Why a function that reads the radios, instead of only reacting to "change" events:
+// when a visitor presses the Back button, the browser puts their radio choices back but
+// fires NO change event. Without this, the page shows Carbon fiber picked with the
+// Leather price and photo, and Brown clickable again.
+function syncPicker() {
+  const carbonPicked = caseForm.querySelector('input[name="material"][value="Carbon fiber"]').checked;
+  brown.disabled = carbonPicked;              // Brown doesn't exist in Carbon fiber
+  if (carbonPicked && brown.checked) {
+    black.checked = true;
+  }
+  updatePrice();
+  updatePhoto();
+}
+
+syncPicker();                                      // when the page first loads
+window.addEventListener("pageshow", syncPicker);   // and when it comes back from the Back button
 
 caseForm.addEventListener("submit", function (event) {
   event.preventDefault();   // stay on the page instead of reloading it

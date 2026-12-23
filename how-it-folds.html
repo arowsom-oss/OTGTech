@@ -6,7 +6,7 @@
   <title>How It Folds | OTGTech</title>
   <meta name="description" content="Watch the PortaFold fold from an open desk mat into a flat, strapped stack.">
   <link rel="canonical" href="https://getportafold.com/how-it-folds.html">
-  <meta name="theme-color" content="#0d141c">
+  <meta name="theme-color" content="#edf3f9">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OTGTech">
   <meta property="og:title" content="How It Folds | OTGTech">
@@ -15,17 +15,15 @@
   <meta property="og:image" content="https://getportafold.com/images/portafold-hero.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="images/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="logo">
-        <img src="images/otgtech-logo.webp" alt="" width="44" height="40">
+        <img src="images/otgtech-logo-small.webp" alt="" width="44" height="40">
         <span>OTG<span class="tech">Tech</span><sup>™</sup></span>
       </a>
       <nav aria-label="Main">
@@ -43,11 +41,13 @@
     </div>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
     <section class="page-section">
       <div class="container">
-        <h1>How It Folds</h1>
-        <p class="fold-intro">The PortaFold goes from an open desk mat to a flat stack you can strap shut and carry.</p>
+        <div class="page-head">
+          <h1>How It Folds</h1>
+          <p class="lead">The PortaFold goes from an open desk mat to a flat stack you can strap shut and carry.</p>
+        </div>
 
         <figure class="fold-video">
           <video controls playsinline preload="metadata" poster="media/portafold-fold-poster.jpg"
@@ -58,54 +58,56 @@
           <figcaption id="fold-note">Leather version. Concept animation, not a photo of the finished product. It was made with a 3D model and AI-assisted code, and the final PortaFold may look different.</figcaption>
         </figure>
 
-        <h2 class="section-label">What happens, step by step</h2>
+        <h2 class="visually-hidden">What happens, step by step</h2>
         <ol class="fold-steps" id="fold-steps">
-          <li><strong>Unplug.</strong> The charging cable comes out of the USB-C port on the left edge. The cable is sold separately as the <a href="shop.html">Wired Cord</a>.</li>
+          <li><strong>Unplug.</strong> The charging cable comes out of the USB-C port on the left edge. The cable is sold separately as the <a href="shop.html#accessories">Wired Cord</a>.</li>
           <li><strong>Phone off, stand flat.</strong> The phone comes off the stand, and the stand folds flat into its stitched pocket.</li>
           <li><strong>First fold.</strong> The right panel folds over the middle panel.</li>
           <li><strong>Second fold.</strong> Both fold over the left panel, which holds all the electronics.</li>
           <li><strong>Strap.</strong> A flat leather band wraps around the closed stack, with the round OTG badge on top.</li>
         </ol>
 
-        <h2 class="section-label">The carbon fiber version</h2>
-        <figure class="fold-video">
-          <video controls playsinline preload="metadata" poster="media/portafold-fold-carbon-poster.jpg"
-                 aria-describedby="fold-steps fold-note-carbon">
-            <source src="media/portafold-fold-carbon.mp4" type="video/mp4">
-            Your browser can't play this video. The steps above describe what it shows.
-          </video>
-          <figcaption id="fold-note-carbon">Carbon fiber version, black. It folds the same way. Concept animation, made with a 3D model and AI-assisted code, and the final PortaFold may look different.</figcaption>
-        </figure>
+        <div class="fold-second">
+          <div>
+            <h2>The carbon fiber version</h2>
+            <p class="lead">It folds the same way.</p>
+          </div>
+          <figure class="fold-video">
+            <video controls playsinline preload="metadata" poster="media/portafold-fold-carbon-poster.jpg"
+                   aria-describedby="fold-steps fold-note-carbon">
+              <source src="media/portafold-fold-carbon.mp4" type="video/mp4">
+              Your browser can't play this video. The steps above describe what it shows.
+            </video>
+            <figcaption id="fold-note-carbon">Carbon fiber version, black. Concept animation, made with a 3D model and AI-assisted code, and the final PortaFold may look different.</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer band">
     <div class="container">
       <div class="footer-grid">
         <div>
-          <p class="section-label">OTGTech</p>
+          <p class="footer-name">OTGTech</p>
           <p>OTGTech makes the PortaFold: a case that unfolds into a desk mat, with wireless charging and a power hub built in.</p>
         </div>
-        <div>
-          <p class="section-label">Pages</p>
-          <ul>
+        <nav aria-label="Footer">
+          <ul class="footer-pages">
             <li><a href="shop.html">Shop</a></li>
             <li><a href="how-it-folds.html">How It Folds</a></li>
             <li><a href="specs.html">Specs</a></li>
             <li><a href="about.html">About</a></li>
             <li><a href="contact.html">Contact</a></li>
             <li><a href="about.html#ai-use">AI use</a></li>
+            <li><a href="return-policy.pdf" target="_blank" rel="noopener">Return policy (PDF)</a></li>
           </ul>
-        </div>
-        <div>
-          <p class="section-label">Contact</p>
-          <ul>
-            <li>Email: <a href="mailto:otgtech.ve@gufsd.org">otgtech.ve@gufsd.org</a></li>
-            <li>TikTok: <a href="https://www.tiktok.com/@otgtech" target="_blank" rel="noopener">@otgtech</a></li>
-            <li>Instagram: <a href="https://www.instagram.com/otgtech.ven/" target="_blank" rel="noopener">@otgtech.ven</a></li>
-          </ul>
-        </div>
+        </nav>
+        <ul>
+          <li><a href="mailto:otgtech.ve@gufsd.org">otgtech.ve@gufsd.org</a></li>
+          <li><a href="https://www.tiktok.com/@otgtech" target="_blank" rel="noopener">TikTok @otgtech</a></li>
+          <li><a href="https://www.instagram.com/otgtech.ven/" target="_blank" rel="noopener">Instagram @otgtech.ven</a></li>
+        </ul>
       </div>
       <!-- Required by the VE E-Commerce Website rubric. Wording from the current VE template. -->
       <p class="disclaimer">Disclaimer: This Virtual Enterprise online store is for educational purposes only. (2026-2027 – OTGTech)</p>

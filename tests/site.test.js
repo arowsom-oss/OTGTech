@@ -266,3 +266,274 @@ for (const name of PAGES) {
     await context.close();
   });
 }
+
+// ---------- 9. Fixes from the full-site review (Nov 24) ----------
+function fillShipping(page, card = CARD) {
+  return fillCheckout(page, card);
+}
+
+test("no page scrolls sideways on the smallest phones (320 px)", async () => {
+  const wide = [];
+  for (const name of PAGES) {
+    const { page, context } = await newPage(320);
+    await page.goto(url(name));
+    await page.waitForTimeout(200);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (over > 0) wide.push(`${name}: ${over}px`);
+    await context.close();
+  }
+  assert.deepStrictEqual(wide, []);
+});
+
+test("checkout: an order is never placed against a different cart than the one shown", async () => {
+  const { page, context } = await newPage();
+  await cartWith(page, JSON.stringify([{ sku: "PF-LTH-BLK", qty: 1, note: "" }]));
+  await page.goto(url("checkout"));
+  assert.match(await page.innerText("#summary-totals"), /\$399\.00/);
+  // another tab changes the cart
+  await page.evaluate(() => localStorage.setItem("otgtech-cart", JSON.stringify([{ sku: "PF-LTH-BLK", qty: 1, note: "" }, { sku: "PF-BND-OFF", qty: 3, note: "" }])));
+  await fillShipping(page);
+  await page.click("button[type=submit]");
+  assert.ok(await page.locator("#confirmation").isHidden(), "the order must not be placed yet");
+  assert.match(await page.innerText("#checkout-status"), /cart changed/i);
+  assert.match(await page.innerText("#summary-totals"), /\$11,196\.00/, "the summary must be redrawn");
+  assert.match(await page.evaluate(() => localStorage.getItem("otgtech-cart")), /PF-BND-OFF/, "the cart must be kept");
+  await page.click("button[type=submit]");                     // now the customer has seen the real total
+  await page.waitForSelector("#confirmation:not([hidden])");
+  assert.match(await page.innerText("#confirmation-totals"), /\$11,196\.00/);
+  await context.close();
+});
+
+test("checkout: emptying the cart elsewhere wipes the card fields", async () => {
+  const { page, context } = await newPage();
+  await cartWith(page, JSON.stringify([{ sku: "PF-LTH-BLK", qty: 1, note: "" }]));
+  await page.goto(url("checkout"));
+  await page.fill("#card-number", CARD);
+  await page.evaluate(() => { localStorage.setItem("otgtech-cart", "[]"); window.dispatchEvent(new Event("storage")); });
+  assert.ok(await page.locator("#checkout-empty").isVisible());
+  assert.strictEqual(await page.inputValue("#card-number"), "", "card digits left in the hidden form");
+  await context.close();
+});
+
+test("cart page: follows the cart when it changes in another tab", async () => {
+  const { page, context } = await newPage();
+  await cartWith(page, JSON.stringify([{ sku: "PF-LTH-BLK", qty: 2, note: "" }]));
+  await page.goto(url("cart"));
+  assert.match(await page.innerText("#cart-subtotal"), /\$798\.00/);
+  await page.evaluate(() => { localStorage.setItem("otgtech-cart", "[]"); window.dispatchEvent(new Event("storage")); });
+  assert.ok(await page.locator("#cart-empty").isVisible());
+  assert.strictEqual(await page.locator("#cart-list > li").count(), 0);
+  await context.close();
+});
+
+test("cart page: changing a quantity keeps keyboard focus, updates the totals, and tells the truth", async () => {
+  const { page, context } = await newPage();
+  await cartWith(page, JSON.stringify([{ sku: "PF-LTH-BLK", qty: 1, note: "" }]));
+  await page.goto(url("cart"));
+  const box = page.locator(".qty-input");
+  await box.fill("3");
+  await box.press("Enter");
+  await box.blur();
+  await box.focus();
+  await box.fill("4");
+  await page.keyboard.press("Tab");                            // leaves the box: this is what makes "change" fire
+  assert.match(await page.innerText("#cart-subtotal"), /\$1,596\.00/);
+  assert.match(await page.innerText(".cart-line-total"), /\$1,596\.00/);
+  assert.match(await page.innerText("#cart-status"), /Updated PortaFold Leather Black to 4/);
+  assert.ok(await page.evaluate(() => document.activeElement !== document.body), "focus fell back to the page");
+  // the cart is emptied elsewhere, then a quantity is edited here: it must not claim success
+  await page.evaluate(() => localStorage.setItem("otgtech-cart", "[]"));
+  await box.fill("2");
+  await page.keyboard.press("Tab");
+  assert.doesNotMatch(await page.innerText("#cart-status"), /Updated/);
+  assert.match(await page.innerText("#cart-status"), /could not be saved/);
+  await context.close();
+});
+
+test("every page has a skip link that moves focus to the main content", async () => {
+  for (const name of PAGES) {
+    const { page, context } = await newPage(1280);
+    await page.goto(url(name));
+    await page.keyboard.press("Tab");
+    assert.strictEqual(await page.evaluate(() => document.activeElement.className), "skip-link", name + ": the skip link must be first");
+    await page.keyboard.press("Enter");
+    assert.strictEqual(await page.evaluate(() => document.activeElement.id), "main", name + ": focus must land in main");
+    await context.close();
+  }
+});
+
+test("mobile menu: Escape closes it and returns focus to the Menu button", async () => {
+  const { page, context } = await newPage(390);
+  await page.goto(url("index"));
+  await page.click(".menu-button");
+  assert.strictEqual(await page.getAttribute(".menu-button", "aria-expanded"), "true");
+  await page.keyboard.press("Escape");
+  assert.strictEqual(await page.getAttribute(".menu-button", "aria-expanded"), "false");
+  assert.strictEqual(await page.evaluate(() => document.activeElement.className), "menu-button");
+  await context.close();
+});
+
+test("home slider: not a live region, and it stops while keyboard focus is inside it", async () => {
+  const { page, context } = await newPage(1280);
+  await page.goto(url("index"));
+  assert.strictEqual(await page.locator("[aria-live]").count(), 0, "the slider must not announce every slide");
+  await page.focus(".hero-next");
+  const before = await page.getAttribute("#hero-cycle", "data-slide");
+  await page.waitForTimeout(5600);                             // longer than one slide (4.5 s)
+  assert.strictEqual(await page.getAttribute("#hero-cycle", "data-slide"), before, "slides kept moving under keyboard focus");
+  await context.close();
+});
+
+test("specs: the battery and power budget numbers add up", async () => {
+  const { page, context } = await newPage(1280);
+  await page.goto(url("specs"));
+  const text = await page.innerText("main");
+  assert.match(text, /Runtime with everything charging\s+About 1 hour/);
+  assert.match(text, /USB ports \(2 USB-C, 1 USB-A\)\s+30 W/);
+  assert.match(text, /earbuds 5 W \+ USB ports 30 W = 65 W/);
+  await context.close();
+});
+
+test("shop: the Office Bundle color note can never be cut off in the cart", async () => {
+  const { page, context } = await newPage();
+  await page.goto(url("shop"));
+  const room = await page.evaluate(() => MAX_NOTE - "Colors: ".length);
+  const max = Number(await page.getAttribute("input[name=colors]", "maxlength"));
+  assert.ok(max <= room, `maxlength ${max} is more than the ${room} characters the cart keeps`);
+  await context.close();
+});
+
+test("form fields have a border you can see (3:1 against what is around them)", async () => {
+  const { page, context } = await newPage(1280);
+  await page.goto(url("checkout"));
+  const ratio = await page.evaluate(() => {
+    const rgb = (c) => c.match(/\d+/g).slice(0, 3).map(Number);
+    const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+    const el = getComputedStyle(document.getElementById("card-number"));
+    const parent = getComputedStyle(document.querySelector("#checkout-form fieldset"));
+    const edge = lum(rgb(el.borderTopColor));
+    return Math.min(...[el.backgroundColor, parent.backgroundColor].map((c) => { const o = lum(rgb(c)); const [hi, lo] = edge > o ? [edge, o] : [o, edge]; return (hi + 0.05) / (lo + 0.05); }));
+  });
+  assert.ok(ratio >= 3, "border contrast is only " + ratio.toFixed(2) + ":1");
+  await context.close();
+});
+
+// Back button on the shop page. The browser restores the radio the visitor picked but fires no "change"
+// event, so the price, photo and the grayed-out Brown must be set from the radios themselves (shop.js, syncPicker).
+test("shop: the page matches the radios after the Back button", async () => {
+  const { page, context, errors } = await newPage();
+  await page.goto(url("shop"));
+  await page.check('input[value="Carbon fiber"]');
+  await page.goto(url("about"));
+  await page.goBack();
+  await page.waitForTimeout(400);
+  assert.strictEqual(await page.locator('input[value="Carbon fiber"]').isChecked(), true);
+  assert.match(await page.innerText("#product-price"), /\$499\.00/);
+  assert.strictEqual(await page.locator('input[value="Brown"]').isDisabled(), true);
+  assert.match(await page.getAttribute("#product-image", "src"), /carbon/);
+  await page.click('label:has(input[value="Gray"])');          // still works after coming back
+  assert.match(await page.getAttribute("#product-image", "src"), /carbon-gray/);
+  assert.deepStrictEqual(errors, []);
+  await context.close();
+});
+
+test("shop: Brown and Carbon fiber never end up picked together", async () => {
+  const { page, context, errors } = await newPage();
+  await page.goto(url("shop"));
+  await page.click('label:has(input[value="Brown"])');
+  assert.match(await page.innerText("#product-price"), /\$399\.00/);
+  await page.check('input[value="Carbon fiber"]');
+  assert.strictEqual(await page.locator('input[value="Black"]').isChecked(), true, "Brown must fall back to Black");
+  assert.match(await page.innerText("#product-price"), /\$499\.00/);
+  await page.check('input[value="Leather"]');
+  assert.strictEqual(await page.locator('input[value="Brown"]').isDisabled(), false, "Brown comes back with Leather");
+  assert.deepStrictEqual(errors, []);
+  await context.close();
+});
+
+// ---------- 10. Return policy ----------
+test("every page's footer links to the return policy PDF, and the file is a real PDF", () => {
+  for (const name of PAGES.concat("404")) {
+    const html = fs.readFileSync(path.join(ROOT, name + ".html"), "utf8");
+    assert.match(html, /href="\/?return-policy\.pdf"/, name + ": no return policy link in the footer");
+  }
+  const bytes = fs.readFileSync(path.join(ROOT, "return-policy.pdf"));
+  assert.strictEqual(bytes.subarray(0, 5).toString(), "%PDF-", "return-policy.pdf is not a PDF");
+});
+
+// ---------- 11. Redesign (Dec 2026) ----------
+test("no page asks another website for anything (the font is our own file now)", async () => {
+  for (const name of PAGES) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const outside = [];
+    await context.route(/^https?:/, (route) => { outside.push(route.request().url()); route.abort(); });
+    const page = await context.newPage();
+    await page.goto(url(name));
+    assert.ok(await page.evaluate(() => document.fonts.load("16px Inter").then((f) => f.length > 0)), name + ": Inter did not load");
+    assert.deepStrictEqual(outside, [], name);
+    await context.close();
+  }
+});
+
+test("checkout CSP: a stylesheet or font address can't carry a card number to another site", async () => {
+  const context = await browser.newContext();
+  const leaked = [];
+  await context.route(/^https?:/, (route) => { leaked.push(route.request().url()); route.abort(); });
+  const page = await context.newPage();
+  await page.goto(url("checkout"));
+  await page.evaluate(() => {
+    for (const host of ["fonts.googleapis.com", "evil.test"]) {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "https://" + host + "/css2?family=C4242424242424242";
+      document.head.appendChild(link);
+    }
+    new FontFace("X", "url(https://fonts.gstatic.com/4242)").load().catch(() => {});
+  });
+  await page.waitForTimeout(400);
+  assert.deepStrictEqual(leaked, []);
+  await context.close();
+});
+
+test("home fold: scrolling moves through the pictures and the steps", async () => {
+  const { page, context, errors } = await newPage(1280);
+  await page.goto(url("index"));
+  const active = () => page.locator("#fold-steps li.is-active h3").innerText();
+  const scrollThrough = async (part) => {
+    await page.evaluate((p) => {
+      const fold = document.getElementById("fold");
+      window.scrollTo(0, fold.offsetTop + (fold.offsetHeight - window.innerHeight) * p);
+    }, part);
+    await page.waitForTimeout(500);
+  };
+  await scrollThrough(0.02);
+  await page.waitForSelector("#fold-canvas:not([hidden])");
+  assert.strictEqual(await active(), "Open");
+  await scrollThrough(0.35);
+  assert.strictEqual(await active(), "First fold");
+  await scrollThrough(0.65);
+  assert.strictEqual(await active(), "Second fold");
+  await scrollThrough(1);
+  assert.strictEqual(await active(), "Strap it");
+  assert.deepStrictEqual(errors, []);
+  await context.close();
+});
+
+test("home fold: with reduced motion it is a normal section with one picture", async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto(url("index"));
+  assert.ok(await page.evaluate(() => document.getElementById("fold").offsetHeight < window.innerHeight * 1.5));
+  assert.ok(await page.locator("#fold-canvas").isHidden());
+  assert.strictEqual(await page.locator("#fold-steps li:visible").count(), 4);
+  await context.close();
+});
+
+test("every picture the scripts use is really there", () => {
+  const names = ["shop.js", "cart-page.js"].map((f) => fs.readFileSync(path.join(ROOT, "js", f), "utf8")).join("\n");
+  const files = [...names.matchAll(/images\/products\/[a-z-]+\.webp/g)].map((m) => m[0]);
+  for (const m of names.matchAll(/"PF-[A-Z-]+": "([a-z-]+)"/g)) files.push("images/products/" + m[1] + ".webp");
+  for (let i = 0; i < 48; i++) files.push("images/fold/" + String(i).padStart(2, "0") + ".webp");
+  assert.ok(files.length > 55);
+  assert.deepStrictEqual(files.filter((f) => !fs.existsSync(path.join(ROOT, f))), []);
+});

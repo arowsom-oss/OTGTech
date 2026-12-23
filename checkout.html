@@ -5,19 +5,18 @@
   <!-- This page handles a card number, so the browser is told what it may and may NOT do:
        connect-src 'none'  = no network requests of any kind, so nothing can be sent out
        form-action 'none'  = forms can't be submitted anywhere
-       default-src 'self'  = scripts, images and everything else only from this site (plus the
-                             Google Fonts the whole site uses), so a card can't be sent out
-                             inside an image or script address either
+       default-src 'self'  = scripts, styles, fonts and images only from this site, so a card
+                             can't be sent to another site inside one of their addresses
        object-src, base-uri = shut off two other ways code gets sneaked in
        An ordinary mistake in checkout.js couldn't send the card out. (A policy can't stop the page
        from navigating to another address, so checkout.js must never do that. See tests/site.test.js.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Checkout | OTGTech</title>
   <meta name="description" content="Check out your OTGTech order.">
   <link rel="canonical" href="https://getportafold.com/checkout.html">
-  <meta name="theme-color" content="#0d141c">
+  <meta name="theme-color" content="#edf3f9">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OTGTech">
   <meta property="og:title" content="Checkout | OTGTech">
@@ -27,17 +26,15 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="images/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="logo">
-        <img src="images/otgtech-logo.webp" alt="" width="44" height="40">
+        <img src="images/otgtech-logo-small.webp" alt="" width="44" height="40">
         <span>OTG<span class="tech">Tech</span><sup>™</sup></span>
       </a>
       <nav aria-label="Main">
@@ -55,10 +52,10 @@
     </div>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
     <section class="page-section">
       <div class="container">
-        <h1 id="checkout-heading" tabindex="-1">Checkout</h1>
+        <h1 class="page-head" id="checkout-heading" tabindex="-1">Checkout</h1>
         <noscript><p>Checkout needs JavaScript turned on to work.</p></noscript>
         <p id="checkout-empty" class="cart-empty" hidden>Your cart is empty. <a href="shop.html">See the PortaFold</a></p>
 
@@ -148,32 +145,29 @@
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer band">
     <div class="container">
       <div class="footer-grid">
         <div>
-          <p class="section-label">OTGTech</p>
+          <p class="footer-name">OTGTech</p>
           <p>OTGTech makes the PortaFold: a case that unfolds into a desk mat, with wireless charging and a power hub built in.</p>
         </div>
-        <div>
-          <p class="section-label">Pages</p>
-          <ul>
+        <nav aria-label="Footer">
+          <ul class="footer-pages">
             <li><a href="shop.html">Shop</a></li>
             <li><a href="how-it-folds.html">How It Folds</a></li>
             <li><a href="specs.html">Specs</a></li>
             <li><a href="about.html">About</a></li>
             <li><a href="contact.html">Contact</a></li>
             <li><a href="about.html#ai-use">AI use</a></li>
+            <li><a href="return-policy.pdf" target="_blank" rel="noopener">Return policy (PDF)</a></li>
           </ul>
-        </div>
-        <div>
-          <p class="section-label">Contact</p>
-          <ul>
-            <li>Email: <a href="mailto:otgtech.ve@gufsd.org">otgtech.ve@gufsd.org</a></li>
-            <li>TikTok: <a href="https://www.tiktok.com/@otgtech" target="_blank" rel="noopener">@otgtech</a></li>
-            <li>Instagram: <a href="https://www.instagram.com/otgtech.ven/" target="_blank" rel="noopener">@otgtech.ven</a></li>
-          </ul>
-        </div>
+        </nav>
+        <ul>
+          <li><a href="mailto:otgtech.ve@gufsd.org">otgtech.ve@gufsd.org</a></li>
+          <li><a href="https://www.tiktok.com/@otgtech" target="_blank" rel="noopener">TikTok @otgtech</a></li>
+          <li><a href="https://www.instagram.com/otgtech.ven/" target="_blank" rel="noopener">Instagram @otgtech.ven</a></li>
+        </ul>
       </div>
       <!-- Required by the VE E-Commerce Website rubric. Wording from the current VE template. -->
       <p class="disclaimer">Disclaimer: This Virtual Enterprise online store is for educational purposes only. (2026-2027 – OTGTech)</p>
