@@ -1890,6 +1890,14 @@ input[type="number"].qty-input {
   .inside.is-live .inside-steps li:not(.is-active) p { display: none; }     /* keeps seven steps on one screen */
 }
 
+@media (min-width: 1000px) and (max-height: 740px) {
+  /* Short laptop screens: tighten the words so the note at the bottom still fits */
+  .inside.is-live .inside-layout { row-gap: 10px; }
+  .inside.is-live .inside-head h2 { font-size: 2.25rem; }
+  .inside.is-live .inside-steps li { padding-top: 5px; padding-bottom: 5px; }
+  .inside.is-live .inside-note { margin-top: 0; font-size: 0.875rem; }
+}
+
 @media (max-width: 999px) {
   /* On a phone only the current step shows, so the model stays big */
   .inside.is-live .inside-layout { grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 8px; }
