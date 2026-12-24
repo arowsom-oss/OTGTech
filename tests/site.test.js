@@ -561,6 +561,17 @@ test("look inside: the 3D model loads, and scrolling moves through all 7 steps",
     await scrollInside(page, (step + 0.8) / 7);
     await page.waitForFunction((n) => document.querySelector("#inside-steps li.is-active h3").textContent === n, name, { timeout: 10000 });
   }
+  // The strap: fixed at the back when closed and when open, and it ends up lying on the desk behind the mat
+  const strap = await page.evaluate(() => {
+    const closed = strapLine(0);
+    const halfway = strapLine(0.5);
+    const open = strapLine(1);
+    return { straight: closed.every((p) => p.turn === 0), roots: [closed[0].y, halfway[0].y, open[0].y], end: open[open.length - 1], lowest: Math.min(...halfway.concat(open).map((p) => p.z)) };
+  });
+  assert.ok(strap.straight, "the closed strap should not be bent");
+  assert.strictEqual(new Set(strap.roots).size, 1, "the strap came off its fixed end");
+  assert.ok(strap.end.y > 600 && strap.end.z < 6, "the open strap should lie flat behind the mat");
+  assert.ok(strap.lowest > 0, "the strap went through the desk");
   assert.deepStrictEqual(errors, []);
   await with3d.close();
 });

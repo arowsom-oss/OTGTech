@@ -143,7 +143,7 @@ function startInside() {
   sun.shadow.radius = 5;
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 1.2;
-  Object.assign(sun.shadow.camera, { left: -800, right: 800, top: 650, bottom: -650, near: 200, far: 3600 });
+  Object.assign(sun.shadow.camera, { left: -800, right: 800, top: 900, bottom: -650, near: 200, far: 3600 });
   scene.add(sun, sun.target);
 
   const frontLight = new THREE.DirectionalLight("#ffffff", 0.9);     // no shadow: it only lifts the dark front sides
@@ -206,7 +206,7 @@ function buildModel(source) {
     if (/^hinge_web/.test(id)) { home = hinge.inner; }
     if (/^stand_(back|ferrite|magnets|coil|face)|^prop_pin/.test(id)) { home = stand.inner; }
     if (/^stand_prop/.test(id)) { home = prop.inner; }
-    if (/^(band|badge)|^clasp_magnet_[23]/.test(id)) { home = strap; }
+    if (/^(band|badge|strap_)|^clasp_magnet_[23]/.test(id)) { home = strap; }
     home.add(part);
 
     node.traverse(function (mesh) {
@@ -218,7 +218,12 @@ function buildModel(source) {
     parts[id] = { group: part, step: lift[0], height: lift[1], isTop: lift[0] === 2 && lift[1] > 200 };
   });
 
-  return { left: left, hinge: hinge, middle: middle, right: right, stand: stand, prop: prop, strap: strap, parts: parts };
+  const strapMeshes = [];
+  strap.traverse(function (mesh) {
+    if (mesh.isMesh) { strapMeshes.push(makeBendable(mesh)); }
+  });
+
+  return { left: left, hinge: hinge, middle: middle, right: right, stand: stand, prop: prop, strapMeshes: strapMeshes, parts: parts };
 }
 
 // ---------- Materials ----------
@@ -308,7 +313,7 @@ function makeLogo() {
   const texture = new THREE.TextureLoader().load(MODEL_LOGO, function () { needsDraw = true; });
   texture.colorSpace = THREE.SRGBColorSpace;
   const logo = new THREE.Mesh(new THREE.CircleGeometry(19.8, 64), new THREE.MeshStandardMaterial({ map: texture, roughness: 0.3, metalness: 0.2 }));
-  logo.position.set(-506.86, 0, 37.4);
+  logo.position.set(-310.86, 0, 37.4);
   return logo;
 }
 
@@ -326,19 +331,124 @@ function mix(from, to, amount) {
   return from + (to - from) * amount;
 }
 
+// ---------- The strap ----------
+
+// The strap is fixed to the back edge of the left panel. Seen from the side it is a line that goes
+// up the back, forward across the top, and down the front. These are the sizes of that line, in mm.
+const STRAP = { backY: 231.45, fixedZ: 12, topZ: 34.45, length: 519 };
+const STRAP_CORNER = STRAP.topZ - STRAP.fixedZ;                        // how far along the line the back corner is
+const STRAP_FRONT_CORNER = STRAP_CORNER + 2 * STRAP.backY;
+
+// Which way the line points, in degrees, "along" mm from the fixed end. 0 = backward, 90 = up, 180 = forward, 270 = down
+function strapClosedAngle(along) {
+  if (along < STRAP_CORNER) { return 90; }
+  return along < STRAP_FRONT_CORNER ? 180 : 270;
+}
+
+// The same, once it is laid back on the desk behind the mat: over the edge, down to the desk, then flat
+function strapOpenAngle(along) {
+  if (along < 14) { return mix(90, -40, along / 14); }
+  return -40 * (1 - clamp01((along - 30.4) / 10));
+}
+
+// Work out where the whole strap is. peel: 0 = closed, 1 = laid back. The bend starts at the front end and rolls to the back.
+function strapLine(peel) {
+  const bendLength = 230;
+  const line = [];
+  let y = STRAP.backY;
+  let z = STRAP.fixedZ;
+  let closedY = y;
+  let closedZ = z;
+  for (let along = 0; along <= STRAP.length; along++) {
+    const bendFront = STRAP.length - peel * (STRAP.length + bendLength);       // everything past here has started to bend
+    const amount = THREE.MathUtils.smoothstep(along, bendFront, bendFront + bendLength);
+    const closed = strapClosedAngle(along);
+    const angle = mix(closed, strapOpenAngle(along), amount);
+    line.push({ y: y, z: z, closedY: closedY, closedZ: closedZ, turn: THREE.MathUtils.degToRad(angle - closed) });
+    y += Math.cos(THREE.MathUtils.degToRad(angle));                            // walk 1 mm the way it points
+    z += Math.sin(THREE.MathUtils.degToRad(angle));
+    closedY += Math.cos(THREE.MathUtils.degToRad(closed));
+    closedZ += Math.sin(THREE.MathUtils.degToRad(closed));
+  }
+  return line;
+}
+
+// How far along the strap a spot is, from its place when closed. -1 or less = below the fixed end, so it never moves
+function alongStrap(y, z) {
+  const inFromEdge = STRAP.backY - Math.abs(y);
+  if (inFromEdge > STRAP.topZ - z) { return STRAP_CORNER + STRAP.backY - y; }
+  return y > 0 ? z - STRAP.fixedZ : STRAP_FRONT_CORNER + STRAP.topZ - z;
+}
+
+// Remember where every point of a strap part is when closed, so bendStrap can move it from there
+function makeBendable(mesh) {
+  mesh.updateWorldMatrix(true, false);
+  const geometry = mesh.geometry.clone();
+  const count = geometry.attributes.position.count;
+  const spots = new Float32Array(count * 3);
+  const normals = new Float32Array(count * 3);
+  const along = new Float32Array(count);
+  const spot = new THREE.Vector3();
+  const middle = new THREE.Vector3();
+  for (let i = 0; i < count; i++) {
+    spot.fromBufferAttribute(geometry.attributes.position, i).applyMatrix4(mesh.matrixWorld);
+    spot.toArray(spots, i * 3);
+    middle.addScaledVector(spot, 1 / count);
+    along[i] = alongStrap(spot.y, spot.z);
+    spot.fromBufferAttribute(geometry.attributes.normal, i).transformDirection(mesh.matrixWorld).toArray(normals, i * 3);
+  }
+  geometry.computeBoundingBox();
+  const isLeather = geometry.boundingBox.getSize(spot).applyMatrix3(new THREE.Matrix3().setFromMatrix4(mesh.matrixWorld)).y > 100;
+  const isBadge = !isLeather && middle.z > STRAP.topZ;
+  if (!isLeather) { along.fill(alongStrap(middle.y, middle.z)); }              // the badge and magnets are hard: they turn, but don't bend
+
+  geometry.setAttribute("position", new THREE.BufferAttribute(spots.slice(), 3));
+  geometry.setAttribute("normal", new THREE.BufferAttribute(normals.slice(), 3));
+  mesh.geometry = geometry;
+  mesh.parent.matrixWorld.clone().invert().decompose(mesh.position, mesh.quaternion, mesh.scale);     // the points are in place already, so undo the parent's move
+  mesh.frustumCulled = false;
+  return { mesh: mesh, spots: spots, normals: normals, along: along, isBadge: isBadge };
+}
+
+function bendStrap(strapMeshes, peel) {
+  const line = strapLine(peel);
+  strapMeshes.forEach(function (item) {
+    const position = item.mesh.geometry.attributes.position;
+    const normal = item.mesh.geometry.attributes.normal;
+    let lift = 0;
+    if (item.isBadge) {                            // a flat badge can't follow a curve, so it rides up on its rim (20 mm from its middle)
+      const middle = Math.round(item.along[0]);
+      lift = 5 * Math.abs(line[middle + 20].turn - line[middle - 20].turn);
+    }
+    for (let i = 0; i < item.along.length; i++) {
+      if (item.along[i] <= 0) { continue; }
+      const at = line[Math.min(line.length - 1, Math.round(item.along[i]))];
+      const cos = Math.cos(at.turn);
+      const sin = Math.sin(at.turn);
+      const y = item.spots[i * 3 + 1] - at.closedY;
+      const z = item.spots[i * 3 + 2] - at.closedZ + lift;
+      position.setY(i, at.y + y * cos - z * sin);
+      position.setZ(i, at.z + y * sin + z * cos);
+      normal.setY(i, item.normals[i * 3 + 1] * cos - item.normals[i * 3 + 2] * sin);
+      normal.setZ(i, item.normals[i * 3 + 1] * sin + item.normals[i * 3 + 2] * cos);
+    }
+    position.needsUpdate = true;
+    normal.needsUpdate = true;
+  });
+}
+
 // open: 0 = folded shut, 1 = flat on the desk. The strap goes first, then the panels, then the stand.
 function poseModel(model, spreads) {
   const open = spreads[1];
-  const strapOff = clamp01(open / 0.2);
-  const leftFold = 1 - clamp01((open - 0.12) / 0.48);
-  const rightFold = 1 - clamp01((open - 0.45) / 0.4);
-  const standAngle = 65 * clamp01((open - 0.8) / 0.2);
+  const peel = clamp01(open / 0.42);
+  const leftFold = 1 - clamp01((open - 0.4) / 0.34);
+  const rightFold = 1 - clamp01((open - 0.6) / 0.28);
+  const standAngle = 65 * clamp01((open - 0.86) / 0.14);
 
-  model.strap.position.set(196, 0, strapOff * 160);
-  model.strap.visible = strapOff < 1;
-  model.strap.traverse(function (mesh) {
-    if (mesh.isMesh) { mesh.material.transparent = strapOff > 0; mesh.material.opacity = 1 - strapOff; }
-  });
+  if (peel !== model.peel) {                       // bending is the slowest part, so only do it when it moved
+    bendStrap(model.strapMeshes, peel);
+    model.peel = peel;
+  }
 
   model.hinge.joint.rotation.y = -THREE.MathUtils.degToRad(124.1 * leftFold);
   model.middle.joint.rotation.y = -THREE.MathUtils.degToRad(55.9 * leftFold);
@@ -399,7 +509,9 @@ function runInside(renderer, scene, camera, model, canvas) {
     wanted.forEach(function (target, i) {
       if (target > 0.35) { step = i; }
       const change = target - now[i];
-      now[i] += change * glide;
+      // Glide, but never faster than this many whole moves a second. Opening has the most to show, so it goes slowest
+      const limit = firstFrame ? 1 : seconds * (i === 1 ? 0.4 : 1.1);
+      now[i] += Math.max(-limit, Math.min(limit, change * glide));
       if (Math.abs(change) > 0.0005) { moving = true; }
     });
 
