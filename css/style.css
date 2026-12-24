@@ -1803,7 +1803,7 @@ input[type="number"].qty-input {
 /* Look inside: the 3D model on the Specs page (js/inside.js). Works like the fold on the home page:
    a very tall section whose contents stick to the screen while you scroll through it */
 .inside { overflow: clip; }
-.inside.is-live { height: 900vh; }
+.inside.is-live { height: 900vh; scroll-margin-top: -90px; }      /* a jump link lands with the model filling the screen */
 .inside:not(.is-live) .inside-how { display: none; }      /* nothing to scroll or drag on the still picture */
 .inside.is-live #inside-still { visibility: hidden; }     /* the model takes its place */
 .page-section:has(+ .inside) { padding-bottom: 8px; }
@@ -1855,6 +1855,22 @@ input[type="number"].qty-input {
 
 .inside-tag.is-shown { opacity: 1; }
 
+.inside-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--quiet);
+}
+
+.inside-start { margin-top: 16px; }
+
+.inside-buttons { display: none; }      /* they need the 3D version */
+.inside.is-live .inside-buttons { display: flex; gap: 10px; }
+.inside-buttons .button:disabled { opacity: 0.4; cursor: default; }
+#inside-next { flex: 1; max-width: 19rem; }
+
 .inside-steps { margin: 0; padding: 0; list-style: none; }
 .inside-steps li { padding: 9px 0 9px 20px; border-left: 3px solid var(--line); }
 .inside-steps h3 { font-size: 1.1rem; }
@@ -1877,13 +1893,13 @@ input[type="number"].qty-input {
 @media (min-width: 1000px) {
   .inside-layout {
     grid-template-columns: 19rem minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto auto 1fr;
     gap: 22px 0;
   }
 
   .inside-picture {
     grid-column: 2;
-    grid-row: 1 / 4;
+    grid-row: 1 / 5;
     margin-right: calc(-1 * max(var(--gutter), (100vw - 1240px) / 2));
   }
 
@@ -1900,7 +1916,7 @@ input[type="number"].qty-input {
 
 @media (max-width: 999px) {
   /* On a phone only the current step shows, so the model stays big */
-  .inside.is-live .inside-layout { grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 8px; }
+  .inside.is-live .inside-layout { grid-template-rows: auto minmax(0, 1fr) auto auto auto; gap: 8px; }
   .inside.is-live .inside-steps { display: grid; min-height: 6.5rem; }
   .inside.is-live .inside-steps li { grid-area: 1 / 1; opacity: 0; transition: opacity 0.2s; }
   .inside.is-live .inside-steps li.is-active { opacity: 1; }

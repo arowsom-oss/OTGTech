@@ -589,6 +589,31 @@ test("look inside: the 3D model loads, and scrolling moves through all 7 steps",
   await with3d.close();
 });
 
+test("look inside: on a phone you can tap through all 7 steps and back, without scrolling", async () => {
+  const with3d = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const page = await (await with3d.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true })).newPage();
+  await page.goto(url("index"));
+  await page.tap('.hero-text a[href="specs.html#inside"]');
+  await page.waitForSelector("#inside-picture canvas", { timeout: 30000 });
+  const isOn = (name) => page.waitForFunction((n) => document.querySelector("#inside-steps li.is-active h3").textContent === n, name, { timeout: 10000 });
+  await isOn("Closed");
+  assert.ok(await page.isDisabled("#inside-back"));
+  for (const name of ["Open", "Leather and felt", "Chargers", "Power and ports", "Battery", "Everything"]) {
+    assert.strictEqual(await page.textContent("#inside-next"), "Next: " + name);
+    await page.tap("#inside-next");
+    await isOn(name);
+  }
+  await page.tap("#inside-back");
+  await isOn("Battery");
+  await page.tap("#inside-next");
+  await isOn("Everything");
+  await page.tap("#inside-next");                  // "Start again"
+  await isOn("Closed");
+  await page.tap("#inside-picture canvas");        // tapping the model works too
+  await isOn("Open");
+  await with3d.close();
+});
+
 test("look inside: with reduced motion it is a still picture and nothing extra is downloaded", async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
   const page = await context.newPage();
@@ -600,6 +625,23 @@ test("look inside: with reduced motion it is a still picture and nothing extra i
   assert.strictEqual(await page.locator("#inside-steps li p:visible").count(), 7);
   assert.ok(await page.evaluate(() => document.getElementById("inside-still").naturalWidth > 0));
   assert.deepStrictEqual(loaded.filter((u) => /three\.min|model-data/.test(u)), []);
+
+  // They can still choose the 3D version
+  await page.click(".inside-start");
+  assert.ok(await page.evaluate(() => insideSection.classList.contains("is-live")));
+  await context.close();
+});
+
+test("look inside: a phone that can't draw 3D, or runs out of graphics memory, gets the still picture back", async () => {
+  const { page, context } = await newPage(390);
+  await page.goto(url("specs"));
+  await page.evaluate(() => { insideStage.appendChild(document.createElement("canvas")); showStill(); });
+  const after = await page.evaluate(() => ({
+    live: insideSection.classList.contains("is-live"),
+    picture: getComputedStyle(insideStill).visibility,
+    leftovers: insideStage.querySelectorAll("canvas, .inside-status").length
+  }));
+  assert.deepStrictEqual(after, { live: false, picture: "visible", leftovers: 0 });
   await context.close();
 });
 

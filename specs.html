@@ -57,7 +57,7 @@
         <div class="container inside-layout">
           <div class="inside-head">
             <h2 id="inside-title">Look inside</h2>
-            <p class="inside-hint"><span class="inside-how">Scroll to take it apart. Drag to turn it.</span> <a href="#numbers">Skip to the numbers</a></p>
+            <p class="inside-hint"><span class="inside-how">Tap Next or scroll to take it apart. Drag to turn it.</span> <a href="#numbers">Skip to the numbers</a></p>
           </div>
           <div id="inside-picture" class="inside-picture">
             <img id="inside-still" src="images/inside.webp" width="1200" height="900" alt="3D model of the PortaFold with its layers pulled apart: leather, plates, chargers, circuit boards, battery pack and frame.">
@@ -71,6 +71,11 @@
             <li><h3>Battery</h3><p>The 74 Wh pack is wide and flat, in its own metal case. It's why the left panel is thicker.</p></li>
             <li><h3>Everything</h3><p>The frame and base plate hold it all. That's every layer of the PortaFold.</p></li>
           </ol>
+          <!-- Only shows while the 3D version is running. js/inside.js fills in the words on the Next button. -->
+          <div class="inside-buttons">
+            <button type="button" class="button button-outline" id="inside-back">Back</button>
+            <button type="button" class="button" id="inside-next">Next</button>
+          </div>
           <p class="inside-note">Concept model. No real one has been built, and the electronics inside may change.</p>
         </div>
       </div>

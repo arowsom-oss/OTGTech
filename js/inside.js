@@ -6,6 +6,7 @@
 //      so they stay put while you scroll through that height.
 //   2. How far you have scrolled (0 to 1) is cut into 7 equal steps, one for each step in the list.
 //   3. Each part of the model has a home position, a step, and a height. When its step comes, it rises.
+//      The Back and Next buttons do the same thing: they jump the scroll to the next step.
 //   4. three.js (js/vendor/three.min.js) draws the parts with the graphics card (WebGL).
 //
 // The model is only downloaded when someone scrolls near it. If JavaScript is off, WebGL is missing,
@@ -45,6 +46,10 @@ const LIFTS = {
   stand_pin: [6, 150], stand_latch: [6, 135], stand_rails: [6, 118],
   chassis: [6, 75], thermal_pads: [6, 50], standoff: [6, 42], base_plate: [6, 30], base_screw: [6, 14]
 };
+
+// Parts from the later steps that you can already see through the holes in the leather.
+// The rest are not drawn until the leather lifts, which saves a phone a lot of work.
+const SEEN_FROM_OUTSIDE = /_cap$|^port_|^usb|^power_inlet|^stand_|^chassis|^base_plate/;
 
 // While the insides are showing (steps 3 to 5), the lifted-off top goes this much higher, out of the way
 const TOP_OUT_OF_THE_WAY = 420;
@@ -115,6 +120,45 @@ function wantedSpreads() {
   return spreads;
 }
 
+// ---------- The Back and Next buttons ----------
+
+const backButton = document.getElementById("inside-back");
+const nextButton = document.getElementById("inside-next");
+
+// Which step the scroll is on right now, 0 to 6
+function currentStep() {
+  let step = 0;
+  wantedSpreads().forEach(function (spread, i) {
+    if (spread > 0.35) { step = i; }
+  });
+  return step;
+}
+
+// Jump the page to a step. The model glides there by itself.
+function goToStep(step) {
+  const box = insideSection.getBoundingClientRect();
+  const top = box.top + window.scrollY;
+  const progress = step === 0 ? 0 : (step + 0.55) / STEP_COUNT;        // just after the step has finished moving
+  window.scrollTo({ top: top + progress * (box.height - window.innerHeight), behavior: "instant" });
+  showStep(step);
+}
+
+// After the last step, Next starts again
+function goNext() {
+  goToStep((currentStep() + 1) % STEP_COUNT);
+}
+
+// Light up one step in the list, and say on the button what comes next
+function showStep(step) {
+  insideSteps.forEach(function (item, i) { item.classList.toggle("is-active", i === step); });
+  backButton.disabled = step === 0;
+  const next = insideSteps[step + 1];
+  nextButton.textContent = next ? "Next: " + next.querySelector("h3").textContent : "Start again";
+}
+
+backButton.addEventListener("click", function () { goToStep(Math.max(0, currentStep() - 1)); });
+nextButton.addEventListener("click", goNext);
+
 // ---------- Building the scene ----------
 
 function startInside() {
@@ -123,10 +167,12 @@ function startInside() {
   try {
     renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
   } catch (error) {
-    insideSection.classList.remove("is-live");     // no WebGL: go back to the still picture
+    showStill();                                   // no WebGL
     return;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const isTouch = window.matchMedia("(pointer: coarse)").matches;    // a phone or tablet: draw a little less detail so it stays smooth
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouch ? 1.5 : 2));
+  canvas.addEventListener("webglcontextlost", showStill);            // the device ran out of graphics memory
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
@@ -142,7 +188,7 @@ function startInside() {
   sun.position.set(-1000, 700, 1700);
   sun.target.position.set(-30, 0, 0);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.setScalar(isTouch ? 1024 : 2048);
   sun.shadow.radius = 5;
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 1.2;
@@ -166,11 +212,9 @@ function startInside() {
     const model = buildModel(gltf.scene);
     scene.add(model.left);
     insideStage.prepend(canvas);
-    insideStill.style.visibility = "hidden";
+    insideStatus.remove();
     runInside(renderer, scene, camera, model, canvas);
-  }, function () {
-    insideSection.classList.remove("is-live");
-  });
+  }, showStill);
 }
 
 // A joint: things added to it turn around the given point
@@ -218,7 +262,7 @@ function buildModel(source) {
     if (id === "badge") { part.add(makeLogo()); }
 
     const lift = LIFTS[id] || LIFTS[id.replace(/_\d$/, "")] || [0, 0];     // "cell_2" uses the "cell" line
-    parts[id] = { group: part, step: lift[0], height: lift[1], isTop: lift[0] === 2 && lift[1] > 200 };
+    parts[id] = { group: part, step: lift[0], height: lift[1], isTop: lift[0] === 2 && lift[1] > 200, isHidden: lift[0] > 2 && !SEEN_FROM_OUTSIDE.test(id) };
   });
 
   const strapMeshes = [];
@@ -468,6 +512,7 @@ function poseModel(model, spreads) {
 
   const topExtra = TOP_OUT_OF_THE_WAY * (spreads[3] - spreads[6]);
   Object.values(model.parts).forEach(function (part) {
+    part.group.visible = !part.isHidden || spreads[2] > 0.001;
     part.group.position.z = part.height * (part.step ? spreads[part.step] : 0) + (part.isTop ? topExtra : 0);
   });
 }
@@ -508,9 +553,8 @@ function runInside(renderer, scene, camera, model, canvas) {
 
     const wanted = wantedSpreads();
     let moving = firstFrame;
-    let step = 0;
+    const step = currentStep();
     wanted.forEach(function (target, i) {
-      if (target > 0.35) { step = i; }
       const change = target - now[i];
       if (Math.abs(change) > 0.0005) { moving = true; }
 
@@ -534,7 +578,7 @@ function runInside(renderer, scene, camera, model, canvas) {
 
     if (step !== activeStep) {
       activeStep = step;
-      insideSteps.forEach(function (item, i) { item.classList.toggle("is-active", i === step); });
+      showStep(step);
       tags.forEach(function (tag, i) { tag.textContent = TAGS[step][i] ? TAGS[step][i][1] : ""; });
     }
     if (!moving && !needsDraw) { return; }         // nothing changed, so save the battery
@@ -570,7 +614,8 @@ function runInside(renderer, scene, camera, model, canvas) {
       const x = (spot.x + 1) / 2 * insideStage.clientWidth;
       let y = (1 - spot.y) / 2 * insideStage.clientHeight;
       taken.forEach(function (other) {             // keep two tags from sitting on each other
-        if (Math.abs(other[0] - x) < 130 && Math.abs(other[1] - y) < 30) { y = other[1] + 32; }
+        const apart = tag.offsetHeight + 2;
+        if (Math.abs(other[0] - x) < 130 && Math.abs(other[1] - y) < apart) { y = other[1] + apart; }
       });
       taken.push([x, y]);
       tag.style.transform = "translate(" + Math.round(x) + "px, " + Math.round(y) + "px)";
@@ -594,14 +639,20 @@ function runInside(renderer, scene, camera, model, canvas) {
     return part.group.localToWorld(part.center.clone());
   }
 
-  // Drag sideways to turn the model. Up and down still scrolls the page.
+  // Drag sideways to turn the model. Up and down still scrolls the page. A tap without dragging goes to the next step.
+  canvas.addEventListener("click", function () {
+    if (dragged < 6) { goNext(); }
+  });
+  let dragged = 0;                                 // how many pixels this touch has moved
   let grabbedAt = null;
   canvas.addEventListener("pointerdown", function (event) {
     grabbedAt = event.clientX;
+    dragged = 0;
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener("pointermove", function (event) {
     if (grabbedAt === null) { return; }
+    dragged += Math.abs(event.clientX - grabbedAt);
     drag -= (event.clientX - grabbedAt) * 0.35;
     grabbedAt = event.clientX;
     needsDraw = true;
@@ -621,18 +672,32 @@ function runInside(renderer, scene, camera, model, canvas) {
 
 // ---------- Loading it ----------
 
+// The words shown while the model downloads
+const insideStatus = document.createElement("p");
+insideStatus.className = "inside-status";
+insideStatus.textContent = "Loading the 3D model...";
+
+// Go back to the still picture and the plain list. Used when anything goes wrong.
+function showStill() {
+  insideSection.classList.remove("is-live");
+  insideStatus.remove();
+  const canvas = insideStage.querySelector("canvas");
+  if (canvas) { canvas.remove(); }
+}
+
 // Add a <script> to the page, and call "done" when it has run
 function loadScript(address, done) {
   const script = document.createElement("script");
   script.src = address;
   script.addEventListener("load", done);
-  script.addEventListener("error", function () { insideSection.classList.remove("is-live"); });
+  script.addEventListener("error", showStill);
   document.body.appendChild(script);
 }
 
-if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+function goLive() {
   insideSection.classList.add("is-live");
-  insideSteps[0].classList.add("is-active");
+  showStep(0);
+  insideStage.appendChild(insideStatus);
 
   const insideWatcher = new IntersectionObserver(function (entries) {
     if (entries[0].isIntersecting) {
@@ -643,4 +708,20 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     }
   }, { rootMargin: "60% 0px" });
   insideWatcher.observe(insideSection);
+}
+
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  // This visitor asked their device for less motion, so don't start by itself. Let them choose.
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "button inside-start";
+  button.textContent = "Show the moving 3D version";
+  button.addEventListener("click", function () {
+    button.remove();
+    goLive();
+    insideSection.scrollIntoView({ behavior: "instant" });
+  });
+  insideSection.querySelector(".inside-head").appendChild(button);
+} else {
+  goLive();
 }
