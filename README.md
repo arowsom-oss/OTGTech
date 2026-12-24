@@ -16,6 +16,7 @@ Plain HTML, CSS and JavaScript. No frameworks and no build step. It is a static 
 | `css/style.css` | All the styles. The colors are CSS variables at the top. |
 | `js/fold.js` | The home page's scroll-to-fold section. It draws the pictures in `images/fold/` like a flip book |
 | `js/inside.js` | The Specs page's 3D model that comes apart as you scroll |
+| `js/part-info.js` | The name, material and job of every part in the 3D model |
 | `js/model-data.js`, `js/vendor/` | The 3D model itself, and three.js, the library that draws it (MIT license). Not written by us |
 | `images/products/` | Cut-out pictures of the PortaFold, with no background |
 | `fonts/` | The Inter font, served from this site, with its license |
