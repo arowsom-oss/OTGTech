@@ -625,3 +625,78 @@ test("every picture the scripts use is really there", () => {
   assert.ok(files.length > 55);
   assert.deepStrictEqual(files.filter((f) => !fs.existsSync(path.join(ROOT, f))), []);
 });
+
+// ---------- 12. Look inside: the 3D model on the Specs page ----------
+
+// Run something in the page after scrolling part of the way through the section (0 to 1)
+async function scrollInside(page, part) {
+  await page.evaluate((p) => {
+    const box = document.getElementById("inside");
+    window.scrollTo({ top: box.offsetTop + (box.offsetHeight - window.innerHeight) * p, behavior: "instant" });
+  }, part);
+}
+
+test("look inside: the 3D model loads, and scrolling moves through all 7 steps", async () => {
+  // This computer may have no graphics card, so ask Chromium to draw 3D with the processor
+  const with3d = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const page = await (await with3d.newContext({ viewport: { width: 900, height: 600 } })).newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(url("specs"));
+  await scrollInside(page, 0);
+  await page.waitForSelector("#inside-picture canvas", { timeout: 30000 });
+  for (const [step, name] of ["Closed", "Open", "Leather and felt", "Chargers", "Power and ports", "Battery", "Everything"].entries()) {
+    await scrollInside(page, (step + 0.8) / 7);
+    await page.waitForFunction((n) => document.querySelector("#inside-steps li.is-active h3").textContent === n, name, { timeout: 10000 });
+  }
+  // Every part we lift, bend or tag must really be in the model (a new export could rename one)
+  const missing = await page.evaluate(() => new Promise((done) => {
+    const loader = new THREE.GLTFLoader();
+    loader.setMeshoptDecoder(THREE.MeshoptDecoder);
+    const bytes = Uint8Array.from(atob(MODEL_GLB), (c) => c.charCodeAt(0));
+    loader.parse(bytes.buffer, "", (gltf) => {
+      const names = gltf.scene.children.map((part) => part.name);
+      const known = new Set(names.concat(names.map((name) => name.replace(/_\d$/, ""))));
+      done(Object.keys(LIFTS).concat(TAGS.flat().map((tag) => tag[0])).filter((name) => !known.has(name)));
+    });
+  }));
+  assert.deepStrictEqual(missing, []);
+
+  // The strap: fixed at the back when closed and when open, and it ends up lying on the desk behind the mat
+  const strap = await page.evaluate(() => {
+    const closed = strapLine(0);
+    const halfway = strapLine(0.5);
+    const open = strapLine(1);
+    return { straight: closed.every((p) => p.turn === 0), roots: [closed[0].y, halfway[0].y, open[0].y], end: open[open.length - 1], lowest: Math.min(...halfway.concat(open).map((p) => p.z)) };
+  });
+  assert.ok(strap.straight, "the closed strap should not be bent");
+  assert.strictEqual(new Set(strap.roots).size, 1, "the strap came off its fixed end");
+  assert.ok(strap.end.y > 600 && strap.end.z < 6, "the open strap should lie flat behind the mat");
+  assert.ok(strap.lowest > 0, "the strap went through the desk");
+  assert.deepStrictEqual(errors, []);
+  await with3d.close();
+});
+
+test("look inside: with reduced motion it is a still picture and nothing extra is downloaded", async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  const loaded = [];
+  page.on("request", (r) => loaded.push(r.url()));
+  await page.goto(url("specs"));
+  await scrollInside(page, 0.5);
+  await page.waitForTimeout(400);
+  assert.strictEqual(await page.locator("#inside-steps li p:visible").count(), 7);
+  assert.ok(await page.evaluate(() => document.getElementById("inside-still").naturalWidth > 0));
+  assert.deepStrictEqual(loaded.filter((u) => /three\.min|model-data/.test(u)), []);
+  await context.close();
+});
+
+test("look inside: stepSpread is 0 before a step, 1 after it, and never goes backward", async () => {
+  const { page, context } = await newPage(1280);
+  await page.goto(url("specs"));
+  const values = await page.evaluate(() => [-1, 0, 0.19, 0.25, 0.3, 0.35, 0.4, 0.41, 1].map((p) => stepSpread(p, 0.2, 0.4)));
+  assert.deepStrictEqual(values.slice(0, 3), [0, 0, 0]);
+  assert.deepStrictEqual(values.slice(6), [1, 1, 1]);
+  for (let i = 1; i < values.length; i++) { assert.ok(values[i] >= values[i - 1], "went backward at " + i); }
+  await context.close();
+});
