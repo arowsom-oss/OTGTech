@@ -35,7 +35,7 @@ A judge or a customer can ask about each of these. The team has to either confir
 - **"watch"** (Apple Watch charging). The brief says to verify. It is on Home and Specs
 - **"No tangled cords"** (Home)
 - **"No wires cross a fold"** (Home)
-- **1/3 inch per panel next to a 74 Wh battery.** The battery is probably 0.6 to 1 inch thick. A judge may ask how it fits
+- **How the 74 Wh battery fits.** The left panel is 14.5 mm thick, not 8.5 mm, so a flat battery pack fits inside. Closed, the PortaFold is about 1 1/4 inches. These numbers come from our 3D model, not a built one
 - **Prices** ($399 leather, $499 carbon fiber, $799 One of Each, $3,599 Office Bundle). Accounting should confirm they match the business plan. Old prices may still be in the business plan, the banner and the radio script
 - **The mission line** on About. The sales script wording differs
 

@@ -48,6 +48,36 @@
           <h1>Specs</h1>
           <p class="lead">Everything about the PortaFold in one place. Numbers marked <span class="estimate">(estimate)</span> are rough and still being checked.</p>
         </div>
+      </div>
+    </section>
+
+    <!-- The 3D model that comes apart as you scroll. js/inside.js runs it. Without it, this is a still picture and a list -->
+    <section id="inside" class="inside" aria-labelledby="inside-title">
+      <div class="inside-stage">
+        <div class="container inside-layout">
+          <div class="inside-head">
+            <h2 id="inside-title">Look inside</h2>
+            <p class="inside-hint"><span class="inside-how">Scroll to take it apart. Drag to turn it.</span> <a href="#numbers">Skip to the numbers</a></p>
+          </div>
+          <div id="inside-picture" class="inside-picture">
+            <img id="inside-still" src="images/inside.webp" width="1200" height="900" alt="3D model of the PortaFold with its layers pulled apart: leather, plates, chargers, circuit boards, battery pack and frame.">
+          </div>
+          <ol id="inside-steps" class="inside-steps">
+            <li><h3>Closed</h3><p>Three panels in one stack, held by a leather strap with a magnetic front end.</p></li>
+            <li><h3>Open</h3><p>The strap pops off the front and folds back, still attached. Two folds later, it's a 36" x 18" desk mat.</p></li>
+            <li><h3>Leather and felt</h3><p>The top lifts off. Under the felt, a honeycomb core keeps the panels stiff and light.</p></li>
+            <li><h3>Chargers</h3><p>Copper coils send power to the watch and earbuds. The phone's coil is in its stand.</p></li>
+            <li><h3>Power and ports</h3><p>One board shares out the 65 W. Another runs the charging pads.</p></li>
+            <li><h3>Battery</h3><p>The 74 Wh pack is wide and flat, in its own metal case. It's why the left panel is thicker.</p></li>
+            <li><h3>Everything</h3><p>The frame and base plate hold it all. That's every layer of the PortaFold.</p></li>
+          </ol>
+          <p class="inside-note">Concept model. No real one has been built, and the electronics inside may change.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="numbers" class="page-section" tabindex="-1">
+      <div class="container">
 
         <!-- The open mat from above, drawn at 22 pixels per inch, so the panels are to scale -->
         <figure class="plan">
@@ -158,11 +188,11 @@
               <table class="specs-table">
                 <caption class="visually-hidden">Size and build specs</caption>
                 <tbody>
-                  <tr><th scope="row">Closed</th><td>About 12" x 18" x 1"</td></tr>
+                  <tr><th scope="row">Closed</th><td>About 12" x 18" x 1 1/4"</td></tr>
                   <tr><th scope="row">Open</th><td>36" x 18"</td></tr>
                   <tr><th scope="row">Panels</th><td>3 panels, each 12" x 18", side by side</td></tr>
                   <tr><th scope="row">Fold</th><td>The right panel folds over the middle, then both fold over the left panel</td></tr>
-                  <tr><th scope="row">Thickness</th><td>About 1/3" (8.5 mm) per panel, 3 layers when closed</td></tr>
+                  <tr><th scope="row">Thickness</th><td>Left panel about 9/16" (14.5 mm), because it holds the battery. Middle and right panels about 1/3" (8.5 mm) each</td></tr>
                   <tr><th scope="row">Closure</th><td>A flat band, about 2" wide, with the round OTG badge</td></tr>
                 </tbody>
               </table>
@@ -262,6 +292,7 @@
   <script src="js/products.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/specs.js"></script>
+  <script src="js/inside.js"></script>
   <script src="js/nav.js"></script>
 </body>
 </html>
