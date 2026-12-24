@@ -6,6 +6,7 @@
 //      so they stay put while you scroll through that height.
 //   2. How far you have scrolled (0 to 1) is cut into 7 equal steps, one for each step in the list.
 //   3. Each part of the model has a home position, a step, and a height. When its step comes, it rises.
+//      The Back and Next buttons do the same thing: they jump the scroll to the next step.
 //   4. three.js (js/vendor/three.min.js) draws the parts with the graphics card (WebGL).
 //
 // The model is only downloaded when someone scrolls near it. If JavaScript is off, WebGL is missing,
@@ -118,6 +119,45 @@ function wantedSpreads() {
   }
   return spreads;
 }
+
+// ---------- The Back and Next buttons ----------
+
+const backButton = document.getElementById("inside-back");
+const nextButton = document.getElementById("inside-next");
+
+// Which step the scroll is on right now, 0 to 6
+function currentStep() {
+  let step = 0;
+  wantedSpreads().forEach(function (spread, i) {
+    if (spread > 0.35) { step = i; }
+  });
+  return step;
+}
+
+// Jump the page to a step. The model glides there by itself.
+function goToStep(step) {
+  const box = insideSection.getBoundingClientRect();
+  const top = box.top + window.scrollY;
+  const progress = step === 0 ? 0 : (step + 0.55) / STEP_COUNT;        // just after the step has finished moving
+  window.scrollTo({ top: top + progress * (box.height - window.innerHeight), behavior: "instant" });
+  showStep(step);
+}
+
+// After the last step, Next starts again
+function goNext() {
+  goToStep((currentStep() + 1) % STEP_COUNT);
+}
+
+// Light up one step in the list, and say on the button what comes next
+function showStep(step) {
+  insideSteps.forEach(function (item, i) { item.classList.toggle("is-active", i === step); });
+  backButton.disabled = step === 0;
+  const next = insideSteps[step + 1];
+  nextButton.textContent = next ? "Next: " + next.querySelector("h3").textContent : "Start again";
+}
+
+backButton.addEventListener("click", function () { goToStep(Math.max(0, currentStep() - 1)); });
+nextButton.addEventListener("click", goNext);
 
 // ---------- Building the scene ----------
 
@@ -513,9 +553,8 @@ function runInside(renderer, scene, camera, model, canvas) {
 
     const wanted = wantedSpreads();
     let moving = firstFrame;
-    let step = 0;
+    const step = currentStep();
     wanted.forEach(function (target, i) {
-      if (target > 0.35) { step = i; }
       const change = target - now[i];
       if (Math.abs(change) > 0.0005) { moving = true; }
 
@@ -539,7 +578,7 @@ function runInside(renderer, scene, camera, model, canvas) {
 
     if (step !== activeStep) {
       activeStep = step;
-      insideSteps.forEach(function (item, i) { item.classList.toggle("is-active", i === step); });
+      showStep(step);
       tags.forEach(function (tag, i) { tag.textContent = TAGS[step][i] ? TAGS[step][i][1] : ""; });
     }
     if (!moving && !needsDraw) { return; }         // nothing changed, so save the battery
@@ -575,7 +614,8 @@ function runInside(renderer, scene, camera, model, canvas) {
       const x = (spot.x + 1) / 2 * insideStage.clientWidth;
       let y = (1 - spot.y) / 2 * insideStage.clientHeight;
       taken.forEach(function (other) {             // keep two tags from sitting on each other
-        if (Math.abs(other[0] - x) < 130 && Math.abs(other[1] - y) < 30) { y = other[1] + 32; }
+        const apart = tag.offsetHeight + 2;
+        if (Math.abs(other[0] - x) < 130 && Math.abs(other[1] - y) < apart) { y = other[1] + apart; }
       });
       taken.push([x, y]);
       tag.style.transform = "translate(" + Math.round(x) + "px, " + Math.round(y) + "px)";
@@ -599,14 +639,20 @@ function runInside(renderer, scene, camera, model, canvas) {
     return part.group.localToWorld(part.center.clone());
   }
 
-  // Drag sideways to turn the model. Up and down still scrolls the page.
+  // Drag sideways to turn the model. Up and down still scrolls the page. A tap without dragging goes to the next step.
+  canvas.addEventListener("click", function () {
+    if (dragged < 6) { goNext(); }
+  });
+  let dragged = 0;                                 // how many pixels this touch has moved
   let grabbedAt = null;
   canvas.addEventListener("pointerdown", function (event) {
     grabbedAt = event.clientX;
+    dragged = 0;
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener("pointermove", function (event) {
     if (grabbedAt === null) { return; }
+    dragged += Math.abs(event.clientX - grabbedAt);
     drag -= (event.clientX - grabbedAt) * 0.35;
     grabbedAt = event.clientX;
     needsDraw = true;
@@ -650,7 +696,7 @@ function loadScript(address, done) {
 
 function goLive() {
   insideSection.classList.add("is-live");
-  insideSteps[0].classList.add("is-active");
+  showStep(0);
   insideStage.appendChild(insideStatus);
 
   const insideWatcher = new IntersectionObserver(function (entries) {
