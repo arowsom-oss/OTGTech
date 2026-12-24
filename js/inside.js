@@ -7,7 +7,9 @@
 //   2. How far you have scrolled (0 to 1) is cut into 7 equal steps, one for each step in the list.
 //   3. Each part of the model has a home position, a step, and a height. When its step comes, it rises.
 //      The Back and Next buttons do the same thing: they jump the scroll to the next step.
-//   4. three.js (js/vendor/three.min.js) draws the parts with the graphics card (WebGL).
+//   4. Tap a part, or pick it from the list, and it lights up and tells you what it is.
+//      The words are in js/part-info.js.
+//   5. three.js (js/vendor/three.min.js) draws the parts with the graphics card (WebGL).
 //
 // The model is only downloaded when someone scrolls near it. If JavaScript is off, WebGL is missing,
 // or the visitor asks for less motion, the section stays a normal one with a still picture.
@@ -255,6 +257,7 @@ function buildModel(source) {
     if (/^stand_prop/.test(id)) { home = prop.inner; }
     if (/^(band|band_front|band_back|band_stitching|badge|strap_hook|clasp_magnet_1)$/.test(id)) { home = strap; }
     home.add(part);
+    const bends = home === strap;
 
     node.traverse(function (mesh) {
       if (mesh.isMesh) { dressMesh(mesh, id, materials); }
@@ -262,7 +265,7 @@ function buildModel(source) {
     if (id === "badge") { part.add(makeLogo()); }
 
     const lift = LIFTS[id] || LIFTS[id.replace(/_\d$/, "")] || [0, 0];     // "cell_2" uses the "cell" line
-    parts[id] = { group: part, step: lift[0], height: lift[1], isTop: lift[0] === 2 && lift[1] > 200, isHidden: lift[0] > 2 && !SEEN_FROM_OUTSIDE.test(id) };
+    parts[id] = { group: part, size: partSize(node), bends: bends, step: lift[0], height: lift[1], isTop: lift[0] === 2 && lift[1] > 200, isHidden: lift[0] > 2 && !SEEN_FROM_OUTSIDE.test(id) };
   });
 
   const strapMeshes = [];
@@ -271,6 +274,47 @@ function buildModel(source) {
   });
 
   return { left: left, hinge: hinge, middle: middle, right: right, stand: stand, prop: prop, strapMeshes: strapMeshes, parts: parts };
+}
+
+// How big a part is, corner to corner, in millimeters
+function partSize(node) {
+  let size = 0;
+  node.traverse(function (mesh) {
+    if (!mesh.isMesh) { return; }
+    mesh.geometry.computeBoundingSphere();
+    size = Math.max(size, 2 * mesh.geometry.boundingSphere.radius * mesh.matrixWorld.getMaxScaleOnAxis());
+  });
+  return size;
+}
+
+// ---------- The words for each part ----------
+
+const partPicker = document.getElementById("inside-parts");
+const partCard = document.getElementById("inside-part");
+
+// The line of part-info.js for a word like "cell", or undefined
+function findInfo(word) {
+  for (const group of Object.values(PART_INFO)) {
+    if (Object.hasOwn(group, word)) { return group[word]; }
+  }
+  return undefined;
+}
+
+// Turn a part's name in the model into its word: "cell_2" is "cell", "right_felt" is "felt"
+function infoWord(id) {
+  const noNumber = id.replace(/_\d$/, "");
+  return findInfo(noNumber) ? noNumber : noNumber.replace(/^(middle|right)_/, "");
+}
+
+function fillPicker() {
+  Object.entries(PART_INFO).forEach(function (entry) {
+    const group = document.createElement("optgroup");
+    group.label = entry[0];
+    Object.entries(entry[1]).forEach(function (line) {
+      group.appendChild(new Option(line[1][0], line[0]));
+    });
+    partPicker.appendChild(group);
+  });
 }
 
 // ---------- Materials ----------
@@ -512,7 +556,7 @@ function poseModel(model, spreads) {
 
   const topExtra = TOP_OUT_OF_THE_WAY * (spreads[3] - spreads[6]);
   Object.values(model.parts).forEach(function (part) {
-    part.group.visible = !part.isHidden || spreads[2] > 0.001;
+    part.group.visible = !part.isHidden || part.isChosen || spreads[2] > 0.001;
     part.group.position.z = part.height * (part.step ? spreads[part.step] : 0) + (part.isTop ? topExtra : 0);
   });
 }
@@ -522,6 +566,9 @@ function runInside(renderer, scene, camera, model, canvas) {
   const view = { look: VIEWS[0].look.slice(), distance: 0, turn: 0, tilt: 0 };
   let drag = 0;                                    // how far the visitor has turned the model by hand
   let activeStep = -1;
+  let chosen = null;                               // the part someone tapped: { ids, step }
+  let glows = [];
+  const glowMaterial = new THREE.MeshBasicMaterial({ color: "#0a8bf5", transparent: true, opacity: 0.55, depthTest: false, depthWrite: false });
   let last = 0;
   let firstFrame = true;
   let onScreen = true;
@@ -568,18 +615,22 @@ function runInside(renderer, scene, camera, model, canvas) {
       now[i] += Math.max(-limit, Math.min(limit, change * glide));
     });
 
-    const goal = VIEWS[step];
+    if (chosen && chosen.step !== step) { choosePart(""); }              // moved to another step
+    const goal = chosen ? closeUp(VIEWS[step]) : VIEWS[step];
     ["distance", "turn", "tilt"].forEach(function (key) {
       const change = goal[key] - view[key];
       view[key] += change * glide;
       if (Math.abs(change) > 0.02) { moving = true; }
     });
-    goal.look.forEach(function (value, i) { view.look[i] += (value - view.look[i]) * glide; });
+    goal.look.forEach(function (value, i) {
+      const change = value - view.look[i];
+      view.look[i] += change * glide;
+      if (Math.abs(change) > 0.05) { moving = true; }
+    });
 
     if (step !== activeStep) {
       activeStep = step;
       showStep(step);
-      tags.forEach(function (tag, i) { tag.textContent = TAGS[step][i] ? TAGS[step][i][1] : ""; });
     }
     if (!moving && !needsDraw) { return; }         // nothing changed, so save the battery
     needsDraw = false;
@@ -604,10 +655,13 @@ function runInside(renderer, scene, camera, model, canvas) {
   // Put each name tag over its part: turn a 3D spot into a spot on the screen
   function placeTags() {
     const taken = [];
+    // A tapped part gets the only tag, so even a tiny one is easy to find
+    const entries = chosen ? [[chosen.ids[0], findInfo(infoWord(chosen.ids[0]))[0]]] : TAGS[activeStep];
     tags.forEach(function (tag, i) {
-      const entry = TAGS[activeStep][i];
+      const entry = entries[i];
+      if (entry) { tag.textContent = entry[1]; }
       const part = entry && model.parts[entry[0]];
-      const settled = part && (part.step === 0 || now[part.step] > 0.9) && (activeStep === 0 || now[1] > 0.97);
+      const settled = part && (chosen || (part.step === 0 || now[part.step] > 0.9) && (activeStep === 0 || now[1] > 0.97));
       tag.classList.toggle("is-shown", Boolean(settled));
       if (!settled) { return; }
       const spot = partCenter(part).project(camera);
@@ -624,7 +678,7 @@ function runInside(renderer, scene, camera, model, canvas) {
 
   // The middle of a part, worked out once, then moved along with it
   function partCenter(part) {
-    if (!part.center) {
+    if (!part.center || part.bends) {
       const sum = new THREE.Vector3();
       let count = 0;
       part.group.traverse(function (mesh) {
@@ -639,10 +693,112 @@ function runInside(renderer, scene, camera, model, canvas) {
     return part.group.localToWorld(part.center.clone());
   }
 
-  // Drag sideways to turn the model. Up and down still scrolls the page. A tap without dragging goes to the next step.
-  canvas.addEventListener("click", function () {
-    if (dragged < 6) { goNext(); }
+  // ---------- Tapping a part ----------
+
+  // Light up a part and show its words. word: which line of part-info.js, or "" to close
+  function choosePart(word) {
+    glows.forEach(function (glow) { glow.removeFromParent(); });
+    glows = [];
+    chosen = null;
+    needsDraw = true;
+    Object.keys(model.parts).forEach(function (id) { model.parts[id].isChosen = infoWord(id) === word; });
+    partPicker.value = word;
+    insideSection.classList.toggle("has-part", word !== "");
+    partCard.replaceChildren();
+    if (!word) { return; }
+
+    // Every copy lights up: all eight board screws, or the felt on both panels
+    const ids = Object.keys(model.parts).filter(function (id) { return model.parts[id].isChosen; });
+    chosen = { ids: ids, step: currentStep() };
+    ids.forEach(function (id) {
+      const meshes = [];
+      model.parts[id].group.traverse(function (mesh) { if (mesh.isMesh) { meshes.push(mesh); } });
+      meshes.forEach(function (mesh) {
+        const glow = new THREE.Mesh(mesh.geometry, glowMaterial);        // the same shape again, in see-through blue
+        glow.raycast = function () {};                                   // taps go through it
+        glow.frustumCulled = false;
+        glow.renderOrder = 1;                                            // drawn last, so it shows even behind other parts
+        mesh.add(glow);
+        glows.push(glow);
+      });
+    });
+    fillCard(findInfo(word));
+  }
+
+  function fillCard(info) {
+    const name = document.createElement("h3");
+    name.textContent = info[0];
+    const madeOf = document.createElement("p");
+    madeOf.className = "inside-made";
+    madeOf.textContent = info[1];
+    const job = document.createElement("p");
+    job.textContent = info[2];
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "inside-close";
+    close.setAttribute("aria-label", "Close part details");
+    close.textContent = "\u00d7";
+    close.addEventListener("click", function () { choosePart(""); partPicker.focus({ preventScroll: true }); });
+    partCard.append(name, madeOf, job, close);
+  }
+
+  // Which part is under this spot on the screen? Shoot a line from the camera through it
+  // and take the first part it hits. This is called raycasting.
+  function partAt(clientX, clientY) {
+    const box = canvas.getBoundingClientRect();
+    const spot = new THREE.Vector2(                                      // three.js counts from -1 to 1, with 0 in the middle
+      (clientX - box.left) / box.width * 2 - 1,
+      1 - (clientY - box.top) / box.height * 2
+    );
+    model.strapMeshes.forEach(function (item) {                          // the strap bends, so measure it again
+      item.mesh.geometry.computeBoundingBox();
+      item.mesh.geometry.computeBoundingSphere();
+    });
+    const line = new THREE.Raycaster();
+    line.setFromCamera(spot, camera);
+    let nearest = Infinity;
+    let found = "";
+    Object.entries(model.parts).forEach(function (entry) {
+      if (!entry[1].group.visible) { return; }
+      const hit = line.intersectObject(entry[1].group)[0];
+      if (hit && hit.distance < nearest) {
+        nearest = hit.distance;
+        found = entry[0];
+      }
+    });
+    return found;
+  }
+
+  // Where the camera should look to see the chosen parts up close
+  function closeUp(view) {
+    const centers = chosen.ids.map(function (id) { return partCenter(model.parts[id]); });
+    const middle = new THREE.Vector3();
+    centers.forEach(function (center) { middle.addScaledVector(center, 1 / centers.length); });
+    let size = 0;
+    centers.forEach(function (center, i) {
+      size = Math.max(size, model.parts[chosen.ids[i]].size + 2 * center.distanceTo(middle));
+    });
+    return { look: middle.toArray(), distance: Math.min(view.distance, Math.max(520, size * 2.6)), turn: view.turn, tilt: view.tilt };
+  }
+
+  canvas.addEventListener("click", function (event) {
+    if (dragged > 6) { return; }                   // that was a drag, not a tap
+    const id = partAt(event.clientX, event.clientY);
+    choosePart(id ? infoWord(id) : "");            // tapping empty space closes it
   });
+
+  // Picking from the list pulls everything apart first, so no part is hidden inside another
+  partPicker.addEventListener("change", function () {
+    const word = partPicker.value;
+    if (word) { goToStep(STEP_COUNT - 1); }
+    choosePart(word);
+  });
+  fillPicker();
+  partPicker.hidden = false;
+
+  // ---------- Turning the model ----------
+
+  // Drag sideways to turn the model. Up and down still scrolls the page.
   let dragged = 0;                                 // how many pixels this touch has moved
   let grabbedAt = null;
   canvas.addEventListener("pointerdown", function (event) {
@@ -681,6 +837,8 @@ insideStatus.textContent = "Loading the 3D model...";
 function showStill() {
   insideSection.classList.remove("is-live");
   insideStatus.remove();
+  partPicker.hidden = true;
+  insideSection.classList.remove("has-part");
   const canvas = insideStage.querySelector("canvas");
   if (canvas) { canvas.remove(); }
 }
@@ -702,7 +860,7 @@ function goLive() {
   const insideWatcher = new IntersectionObserver(function (entries) {
     if (entries[0].isIntersecting) {
       insideWatcher.disconnect();
-      loadScript("js/vendor/three.min.js", function () {
+      loadScript("js/vendor/three.min.js?v=2", function () {
         loadScript("js/model-data.js", startInside);
       });
     }

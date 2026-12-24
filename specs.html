@@ -56,8 +56,14 @@
       <div class="inside-stage">
         <div class="container inside-layout">
           <div class="inside-head">
-            <h2 id="inside-title">Look inside</h2>
-            <p class="inside-hint"><span class="inside-how">Tap Next or scroll to take it apart. Drag to turn it.</span> <a href="#numbers">Skip to the numbers</a></p>
+            <div class="inside-title-row">
+              <h2 id="inside-title">Look inside</h2>
+              <!-- Every part by name. js/inside.js fills this from js/part-info.js once the model has loaded -->
+              <select id="inside-parts" class="inside-parts" aria-label="Find a part" hidden>
+                <option value="">Find a part</option>
+              </select>
+            </div>
+            <p class="inside-hint"><span class="inside-how">Tap Next to take it apart. Tap any part to see what it is.</span> <a href="#numbers">Skip to the numbers</a></p>
           </div>
           <div id="inside-picture" class="inside-picture">
             <img id="inside-still" src="images/inside.webp" width="1200" height="900" alt="3D model of the PortaFold with its layers pulled apart: leather, plates, chargers, circuit boards, battery pack and frame.">
@@ -71,6 +77,8 @@
             <li><h3>Battery</h3><p>The 74 Wh pack is wide and flat, in its own metal case. It's why the left panel is thicker.</p></li>
             <li><h3>Everything</h3><p>The frame and base plate hold it all. That's every layer of the PortaFold.</p></li>
           </ol>
+          <!-- What the tapped part is. It takes the place of the steps until it is closed -->
+          <div id="inside-part" class="inside-part" aria-live="polite"></div>
           <!-- Only shows while the 3D version is running. js/inside.js fills in the words on the Next button. -->
           <div class="inside-buttons">
             <button type="button" class="button button-outline" id="inside-back">Back</button>
@@ -297,7 +305,8 @@
   <script src="js/products.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/specs.js"></script>
-  <script src="js/inside.js"></script>
+  <script src="js/part-info.js"></script>
+  <script src="js/inside.js?v=2"></script>
   <script src="js/nav.js"></script>
 </body>
 </html>

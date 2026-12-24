@@ -609,8 +609,44 @@ test("look inside: on a phone you can tap through all 7 steps and back, without 
   await isOn("Everything");
   await page.tap("#inside-next");                  // "Start again"
   await isOn("Closed");
-  await page.tap("#inside-picture canvas");        // tapping the model works too
-  await isOn("Open");
+  await with3d.close();
+});
+
+test("look inside: tapping a part or picking it from the list says what it is", async () => {
+  const with3d = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const page = await (await with3d.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true })).newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(url("specs") + "#inside");
+  await page.waitForSelector("#inside-picture canvas", { timeout: 30000 });
+  await page.waitForTimeout(500);
+  const cardSays = (name) => page.waitForFunction((n) => document.querySelector("#inside-part h3")?.textContent === n, name, { timeout: 10000 });
+
+  await page.tap("#inside-picture canvas");        // the middle of the closed case is the strap, or the badge on it
+  await page.waitForFunction(() => /^(Strap|OTG badge)$/.test(document.querySelector("#inside-part h3")?.textContent), null, { timeout: 10000 });
+  await page.tap(".inside-close");
+  assert.strictEqual(await page.locator("#inside-part h3").count(), 0);
+
+  // A small part buried in the middle: the list opens everything up and finds it
+  await page.selectOption("#inside-parts", "temp_sensor");
+  await cardSays("Temperature sensor");
+  assert.strictEqual(await page.textContent("#inside-steps li.is-active h3"), "Everything");
+  await page.tap("#inside-back");                  // changing step closes the card
+  await page.waitForFunction(() => !document.querySelector("#inside-part h3"));
+
+  // Every part in the model has words, and there are no words for a part that isn't there
+  const gaps = await page.evaluate(() => new Promise((done) => {
+    const loader = new THREE.GLTFLoader();
+    loader.setMeshoptDecoder(THREE.MeshoptDecoder);
+    loader.parse(Uint8Array.from(atob(MODEL_GLB), (c) => c.charCodeAt(0)).buffer, "", (gltf) => {
+      const ids = gltf.scene.children.map((part) => part.name);
+      const used = new Set(ids.map(infoWord));
+      const words = Object.values(PART_INFO).flatMap((group) => Object.keys(group));
+      done({ noWords: ids.filter((id) => !findInfo(infoWord(id))), noPart: words.filter((word) => !used.has(word)) });
+    });
+  }));
+  assert.deepStrictEqual(gaps, { noWords: [], noPart: [] });
+  assert.deepStrictEqual(errors, []);
   await with3d.close();
 });
 

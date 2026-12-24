@@ -1817,6 +1817,50 @@ input[type="number"].qty-input {
 .inside-hint,
 .inside-note { margin: 10px 0 0; color: var(--quiet); font-size: 0.95rem; }
 
+.inside-title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+
+.inside-parts {
+  width: 9.5rem;
+  min-height: 44px;
+  padding: 6px 10px;
+  color: var(--navy);
+  font: inherit;
+  font-size: 1rem;
+  background: #fff;
+  border: 1.5px solid var(--navy);
+  border-radius: var(--radius);
+}
+
+.inside-parts[hidden] { display: none; }
+
+.inside-part { display: none; }
+.inside.has-part .inside-part {
+  display: block;
+  position: relative;
+  align-self: start;
+  padding: 9px 0 9px 20px;
+  border-left: 3px solid var(--electric);
+}
+.inside.has-part .inside-steps { visibility: hidden; }
+.inside-part h3 { padding-right: 48px; font-size: 1.1rem; }
+.inside-part p { margin: 3px 0 0; max-width: 38ch; font-size: 0.975rem; }
+.inside-part .inside-made { color: var(--quiet); }
+
+.inside-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  color: var(--navy);
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
 .inside-picture { position: relative; aspect-ratio: 4 / 3; }
 
 .inside-picture img,
@@ -1891,6 +1935,9 @@ input[type="number"].qty-input {
 .inside.is-live .inside-steps li.is-active h3 { color: var(--navy); }
 
 @media (min-width: 1000px) {
+  .inside-steps,
+  .inside-part { grid-column: 1; grid-row: 2; }
+
   .inside-layout {
     grid-template-columns: 19rem minmax(0, 1fr);
     grid-template-rows: auto auto auto 1fr;
@@ -1910,6 +1957,7 @@ input[type="number"].qty-input {
   /* Short laptop screens: tighten the words so the note at the bottom still fits */
   .inside.is-live .inside-layout { row-gap: 10px; }
   .inside.is-live .inside-head h2 { font-size: 2.25rem; }
+  .inside-parts { width: 7.1rem; padding: 6px; font-size: 0.9rem; }
   .inside.is-live .inside-steps li { padding-top: 5px; padding-bottom: 5px; }
   .inside.is-live .inside-note { margin-top: 0; font-size: 0.875rem; }
 }
@@ -1918,6 +1966,8 @@ input[type="number"].qty-input {
   /* On a phone only the current step shows, so the model stays big */
   .inside.is-live .inside-layout { grid-template-rows: auto minmax(0, 1fr) auto auto auto; gap: 8px; }
   .inside.is-live .inside-steps { display: grid; min-height: 6.5rem; }
+  .inside.is-live .inside-steps,
+  .inside-part { grid-row: 3; grid-column: 1; }
   .inside.is-live .inside-steps li { grid-area: 1 / 1; opacity: 0; transition: opacity 0.2s; }
   .inside.is-live .inside-steps li.is-active { opacity: 1; }
   .inside.is-live .inside-picture { margin: 0 calc(-1 * var(--gutter)); }
