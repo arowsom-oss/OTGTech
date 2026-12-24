@@ -561,6 +561,19 @@ test("look inside: the 3D model loads, and scrolling moves through all 7 steps",
     await scrollInside(page, (step + 0.8) / 7);
     await page.waitForFunction((n) => document.querySelector("#inside-steps li.is-active h3").textContent === n, name, { timeout: 10000 });
   }
+  // Every part we lift, bend or tag must really be in the model (a new export could rename one)
+  const missing = await page.evaluate(() => new Promise((done) => {
+    const loader = new THREE.GLTFLoader();
+    loader.setMeshoptDecoder(THREE.MeshoptDecoder);
+    const bytes = Uint8Array.from(atob(MODEL_GLB), (c) => c.charCodeAt(0));
+    loader.parse(bytes.buffer, "", (gltf) => {
+      const names = gltf.scene.children.map((part) => part.name);
+      const known = new Set(names.concat(names.map((name) => name.replace(/_\d$/, ""))));
+      done(Object.keys(LIFTS).concat(TAGS.flat().map((tag) => tag[0])).filter((name) => !known.has(name)));
+    });
+  }));
+  assert.deepStrictEqual(missing, []);
+
   // The strap: fixed at the back when closed and when open, and it ends up lying on the desk behind the mat
   const strap = await page.evaluate(() => {
     const closed = strapLine(0);

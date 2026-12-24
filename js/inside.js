@@ -26,21 +26,24 @@ const LIFTS = {
   // The phone stand and its charger go with the leather, so they never poke through it
   stand_face: [2, 385], stand_coil: [2, 362], stand_magnets: [2, 362], stand_ferrite: [2, 342],
   stand_back: [2, 318], stand_prop: [2, 318], prop_pin: [2, 318],
+  stand_lead_top: [2, 318], stand_grommet: [2, 318],
 
   // Watch and earbuds chargers
-  watch_cap: [3, 212], watch_magnet: [3, 196], watch_coil: [3, 178], watch_ferrite: [3, 160], watch_body: [3, 130],
+  watch_cap: [3, 220], magnet_plate: [3, 208], watch_magnet: [3, 196], watch_coil: [3, 178], watch_ferrite: [3, 160], watch_body: [3, 130],
   earbuds_cap: [3, 212], earbuds_coil: [3, 178], earbuds_ferrite: [3, 160], earbuds_body: [3, 130],
 
-  // Circuit boards and ports
+  // Circuit boards, ports and the wires between them
   port_housing: [4, 190], usb_c: [4, 160], usb_a: [4, 160], power_inlet: [4, 145], port_board: [4, 140],
-  power_board: [4, 150], coil_board: [4, 150],
+  power_board: [4, 150], coil_board: [4, 150], shut_sensor: [4, 150], board_screw: [4, 172],
+  port_seal: [4, 125], port_grommet: [4, 150], port_lead: [4, 150], board_lead: [4, 150], battery_socket: [4, 150],
+  watch_lead: [4, 150], earbuds_lead: [4, 150], stand_lead: [4, 150], wall_grommet: [4, 150],
 
-  // Battery pack
-  pack_lid: [5, 215], pack_board: [5, 170], cell: [5, 165], foam: [5, 142], pack_tray: [5, 122],
+  // Battery pack and its cable
+  pack_lid: [5, 215], temp_sensor: [5, 190], battery_lead: [5, 170], battery_plug: [5, 170], lead_grommet: [5, 170], pack_board: [5, 170], cell: [5, 165], foam: [5, 142], pack_tray: [5, 122],
 
   // The frame
-  stand_pin: [6, 150], stand_latch: [6, 135], stand_rails: [6, 118], clasp_magnet: [6, 95],
-  chassis: [6, 75], thermal_pads: [6, 50], base_plate: [6, 30], base_screw: [6, 14]
+  stand_pin: [6, 150], stand_latch: [6, 135], stand_rails: [6, 118],
+  chassis: [6, 75], thermal_pads: [6, 50], standoff: [6, 42], base_plate: [6, 30], base_screw: [6, 14]
 };
 
 // While the insides are showing (steps 3 to 5), the lifted-off top goes this much higher, out of the way
@@ -63,8 +66,8 @@ const TAGS = [
   [["stand_face", "Phone stand"], ["watch_cap", "Watch pad"], ["earbuds_cap", "Earbuds pad"], ["port_housing", "USB ports"], ["middle_felt", "Felt"]],
   [["left_top", "Leather top"], ["top_plate", "Stiff top plate"], ["middle_core", "Honeycomb core"], ["right_felt", "Wool felt"]],
   [["watch_cap", "Soft cap"], ["watch_coil", "Watch coil"], ["earbuds_coil", "Earbuds coil"], ["earbuds_ferrite", "Ferrite sheet"]],
-  [["power_board", "Power board"], ["coil_board", "Charging board"], ["port_housing", "Port housing"], ["power_inlet", "USB-C power in"]],
-  [["pack_lid", "Steel lid"], ["cell_2", "Battery cells"], ["pack_board", "Protection board"], ["pack_tray", "Aluminum case"]],
+  [["power_board", "Power board"], ["coil_board", "Charging board"], ["port_housing", "Port housing"], ["power_inlet", "USB-C power in"], ["shut_sensor", "Shut-off sensor"]],
+  [["pack_lid", "Steel lid"], ["cell_2", "Battery cells"], ["pack_board", "Protection board"], ["pack_tray", "Aluminum case"], ["battery_lead", "Battery cable"]],
   [["stand_face", "Phone stand"], ["left_top", "Leather top"], ["cell_2", "Battery"], ["middle_core", "Honeycomb core"], ["right_felt", "Wool felt"]]
 ];
 
@@ -204,9 +207,9 @@ function buildModel(source) {
     if (/^(middle|back)_|^hinge_flap_1/.test(id)) { home = middle.inner; }
     if (/^(right_|shut_magnet)/.test(id)) { home = right.inner; }
     if (/^hinge_web/.test(id)) { home = hinge.inner; }
-    if (/^stand_(back|ferrite|magnets|coil|face)|^prop_pin/.test(id)) { home = stand.inner; }
+    if (/^stand_(back|ferrite|magnets|coil|face|grommet|lead_top)|^prop_pin/.test(id)) { home = stand.inner; }
     if (/^stand_prop/.test(id)) { home = prop.inner; }
-    if (/^(band|badge|strap_)|^clasp_magnet_[23]/.test(id)) { home = strap; }
+    if (/^(band|band_front|band_back|band_stitching|badge|strap_hook|clasp_magnet_1)$/.test(id)) { home = strap; }
     home.add(part);
 
     node.traverse(function (mesh) {
@@ -281,9 +284,9 @@ function makeMaterials() {
 
 function dressMesh(mesh, id, materials) {
   let kind = "plastic";
-  if (/leather|shell|border|^left_top|stand_face|^band$|hinge/.test(id)) { kind = "leather"; }
+  if (/leather|shell|border|^left_top|stand_face|^band$|^band_(front|back|tab)|hinge/.test(id)) { kind = "leather"; }
   if (/_felt$/.test(id)) { kind = "felt"; }
-  if (/plate|door$|screw|pin|lid|tray|latch|magnet|stand_back|stand_prop|usb|inlet/.test(id) && id !== "top_plate") { kind = "metal"; }
+  if (/plate|door$|screw|pin|lid|tray|latch|magnet|stand_back|stand_prop|usb|inlet|rivet|anchor|strike|hook|standoff/.test(id) && !/^(top|magnet)_plate/.test(id)) { kind = "metal"; }
   if (/coil$/.test(id)) { kind = "copper"; }
 
   const material = new THREE.MeshStandardMaterial({ color: mesh.material.color });
@@ -335,9 +338,9 @@ function mix(from, to, amount) {
 
 // The strap is fixed to the back edge of the left panel. Seen from the side it is a line that goes
 // up the back, forward across the top, and down the front. These are the sizes of that line, in mm.
-const STRAP = { backY: 231.45, fixedZ: 12, topZ: 34.45, length: 519 };
+const STRAP = { backY: 229.3, frontY: -233.1, fixedZ: 10.5, topZ: 34, length: 518 };
 const STRAP_CORNER = STRAP.topZ - STRAP.fixedZ;                        // how far along the line the back corner is
-const STRAP_FRONT_CORNER = STRAP_CORNER + 2 * STRAP.backY;
+const STRAP_FRONT_CORNER = STRAP_CORNER + STRAP.backY - STRAP.frontY;
 
 // Which way the line points, in degrees, "along" mm from the fixed end. 0 = backward, 90 = up, 180 = forward, 270 = down
 function strapClosedAngle(along) {
@@ -375,7 +378,7 @@ function strapLine(peel) {
 
 // How far along the strap a spot is, from its place when closed. -1 or less = below the fixed end, so it never moves
 function alongStrap(y, z) {
-  const inFromEdge = STRAP.backY - Math.abs(y);
+  const inFromEdge = y > 0 ? STRAP.backY - y : y - STRAP.frontY;
   if (inFromEdge > STRAP.topZ - z) { return STRAP_CORNER + STRAP.backY - y; }
   return y > 0 ? z - STRAP.fixedZ : STRAP_FRONT_CORNER + STRAP.topZ - z;
 }
@@ -509,10 +512,16 @@ function runInside(renderer, scene, camera, model, canvas) {
     wanted.forEach(function (target, i) {
       if (target > 0.35) { step = i; }
       const change = target - now[i];
-      // Glide, but never faster than this many whole moves a second. Opening has the most to show, so it goes slowest
-      const limit = firstFrame ? 1 : seconds * (i === 1 ? 0.4 : 1.1);
-      now[i] += Math.max(-limit, Math.min(limit, change * glide));
       if (Math.abs(change) > 0.0005) { moving = true; }
+
+      // However fast you scroll: no layer lifts until the mat is open, and the mat doesn't fold until every layer is back down
+      const mustWait = i > 1 ? change > 0 && now[1] < 0.98 : change < 0 && Math.max(...now.slice(2)) > 0.02;
+      if (mustWait && !firstFrame) { return; }
+
+      // Glide, but never faster than this many whole moves a second. Opening has the most to show, so it goes slowest
+      // (unless the visitor has already scrolled past it)
+      const limit = firstFrame ? 1 : seconds * (i === 1 && wanted[2] === 0 && target === 1 ? 0.4 : 1.1);
+      now[i] += Math.max(-limit, Math.min(limit, change * glide));
     });
 
     const goal = VIEWS[step];
