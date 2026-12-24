@@ -46,6 +46,10 @@ const LIFTS = {
   chassis: [6, 75], thermal_pads: [6, 50], standoff: [6, 42], base_plate: [6, 30], base_screw: [6, 14]
 };
 
+// Parts from the later steps that you can already see through the holes in the leather.
+// The rest are not drawn until the leather lifts, which saves a phone a lot of work.
+const SEEN_FROM_OUTSIDE = /_cap$|^port_|^usb|^power_inlet|^stand_|^chassis|^base_plate/;
+
 // While the insides are showing (steps 3 to 5), the lifted-off top goes this much higher, out of the way
 const TOP_OUT_OF_THE_WAY = 420;
 
@@ -123,10 +127,12 @@ function startInside() {
   try {
     renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
   } catch (error) {
-    insideSection.classList.remove("is-live");     // no WebGL: go back to the still picture
+    showStill();                                   // no WebGL
     return;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const isTouch = window.matchMedia("(pointer: coarse)").matches;    // a phone or tablet: draw a little less detail so it stays smooth
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouch ? 1.5 : 2));
+  canvas.addEventListener("webglcontextlost", showStill);            // the device ran out of graphics memory
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
@@ -142,7 +148,7 @@ function startInside() {
   sun.position.set(-1000, 700, 1700);
   sun.target.position.set(-30, 0, 0);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.setScalar(isTouch ? 1024 : 2048);
   sun.shadow.radius = 5;
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 1.2;
@@ -166,11 +172,9 @@ function startInside() {
     const model = buildModel(gltf.scene);
     scene.add(model.left);
     insideStage.prepend(canvas);
-    insideStill.style.visibility = "hidden";
+    insideStatus.remove();
     runInside(renderer, scene, camera, model, canvas);
-  }, function () {
-    insideSection.classList.remove("is-live");
-  });
+  }, showStill);
 }
 
 // A joint: things added to it turn around the given point
@@ -218,7 +222,7 @@ function buildModel(source) {
     if (id === "badge") { part.add(makeLogo()); }
 
     const lift = LIFTS[id] || LIFTS[id.replace(/_\d$/, "")] || [0, 0];     // "cell_2" uses the "cell" line
-    parts[id] = { group: part, step: lift[0], height: lift[1], isTop: lift[0] === 2 && lift[1] > 200 };
+    parts[id] = { group: part, step: lift[0], height: lift[1], isTop: lift[0] === 2 && lift[1] > 200, isHidden: lift[0] > 2 && !SEEN_FROM_OUTSIDE.test(id) };
   });
 
   const strapMeshes = [];
@@ -468,6 +472,7 @@ function poseModel(model, spreads) {
 
   const topExtra = TOP_OUT_OF_THE_WAY * (spreads[3] - spreads[6]);
   Object.values(model.parts).forEach(function (part) {
+    part.group.visible = !part.isHidden || spreads[2] > 0.001;
     part.group.position.z = part.height * (part.step ? spreads[part.step] : 0) + (part.isTop ? topExtra : 0);
   });
 }
@@ -621,18 +626,32 @@ function runInside(renderer, scene, camera, model, canvas) {
 
 // ---------- Loading it ----------
 
+// The words shown while the model downloads
+const insideStatus = document.createElement("p");
+insideStatus.className = "inside-status";
+insideStatus.textContent = "Loading the 3D model...";
+
+// Go back to the still picture and the plain list. Used when anything goes wrong.
+function showStill() {
+  insideSection.classList.remove("is-live");
+  insideStatus.remove();
+  const canvas = insideStage.querySelector("canvas");
+  if (canvas) { canvas.remove(); }
+}
+
 // Add a <script> to the page, and call "done" when it has run
 function loadScript(address, done) {
   const script = document.createElement("script");
   script.src = address;
   script.addEventListener("load", done);
-  script.addEventListener("error", function () { insideSection.classList.remove("is-live"); });
+  script.addEventListener("error", showStill);
   document.body.appendChild(script);
 }
 
-if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+function goLive() {
   insideSection.classList.add("is-live");
   insideSteps[0].classList.add("is-active");
+  insideStage.appendChild(insideStatus);
 
   const insideWatcher = new IntersectionObserver(function (entries) {
     if (entries[0].isIntersecting) {
@@ -643,4 +662,20 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     }
   }, { rootMargin: "60% 0px" });
   insideWatcher.observe(insideSection);
+}
+
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  // This visitor asked their device for less motion, so don't start by itself. Let them choose.
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "button inside-start";
+  button.textContent = "Show the moving 3D version";
+  button.addEventListener("click", function () {
+    button.remove();
+    goLive();
+    insideSection.scrollIntoView({ behavior: "instant" });
+  });
+  insideSection.querySelector(".inside-head").appendChild(button);
+} else {
+  goLive();
 }

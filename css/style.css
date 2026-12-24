@@ -1855,6 +1855,17 @@ input[type="number"].qty-input {
 
 .inside-tag.is-shown { opacity: 1; }
 
+.inside-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--quiet);
+}
+
+.inside-start { margin-top: 16px; }
+
 .inside-steps { margin: 0; padding: 0; list-style: none; }
 .inside-steps li { padding: 9px 0 9px 20px; border-left: 3px solid var(--line); }
 .inside-steps h3 { font-size: 1.1rem; }

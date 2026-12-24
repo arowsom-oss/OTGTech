@@ -600,6 +600,23 @@ test("look inside: with reduced motion it is a still picture and nothing extra i
   assert.strictEqual(await page.locator("#inside-steps li p:visible").count(), 7);
   assert.ok(await page.evaluate(() => document.getElementById("inside-still").naturalWidth > 0));
   assert.deepStrictEqual(loaded.filter((u) => /three\.min|model-data/.test(u)), []);
+
+  // They can still choose the 3D version
+  await page.click(".inside-start");
+  assert.ok(await page.evaluate(() => insideSection.classList.contains("is-live")));
+  await context.close();
+});
+
+test("look inside: a phone that can't draw 3D, or runs out of graphics memory, gets the still picture back", async () => {
+  const { page, context } = await newPage(390);
+  await page.goto(url("specs"));
+  await page.evaluate(() => { insideStage.appendChild(document.createElement("canvas")); showStill(); });
+  const after = await page.evaluate(() => ({
+    live: insideSection.classList.contains("is-live"),
+    picture: getComputedStyle(insideStill).visibility,
+    leftovers: insideStage.querySelectorAll("canvas, .inside-status").length
+  }));
+  assert.deepStrictEqual(after, { live: false, picture: "visible", leftovers: 0 });
   await context.close();
 });
 
